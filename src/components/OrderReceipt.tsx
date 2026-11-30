@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { AdminOrder } from '../types';
 import { getOrderDeliveryFee, getOrderSubtotal } from '../utils/delivery';
+import ReceiptPrintControls from './ReceiptPrintControls';
 
 interface OrderReceiptProps {
   order: AdminOrder;
@@ -9,6 +10,8 @@ interface OrderReceiptProps {
   storeLogo?: string;
   showPhotoReminder?: boolean;
   showCopyButton?: boolean;
+  showPrintButton?: boolean;
+  currencyCode?: string;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -92,6 +95,8 @@ const OrderReceipt: React.FC<OrderReceiptProps> = ({
   storeLogo = '/images/afodable-bites-logo.jpg',
   showPhotoReminder = false,
   showCopyButton = false,
+  showPrintButton = false,
+  currencyCode = 'PHP',
 }) => {
   const [copied, setCopied] = useState(false);
   const subtotal = getOrderSubtotal(order);
@@ -253,6 +258,15 @@ const OrderReceipt: React.FC<OrderReceiptProps> = ({
         </div>
 
       </div>
+
+      {/* ── Thermal / browser printing ─────────────────────────────────────── */}
+      {showPrintButton && (
+        <ReceiptPrintControls
+          order={order}
+          storeName={storeName}
+          currencyCode={currencyCode}
+        />
+      )}
 
       {/* ── Photo reminder ────────────────────────────────────────────────── */}
       {showPhotoReminder && (

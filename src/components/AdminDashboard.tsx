@@ -2,13 +2,15 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Plus, Edit, Trash2, Save, X, ArrowLeft, Coffee, TrendingUp,
   Package, Users, Lock, FolderOpen, CreditCard, Settings, Sparkles, Flame,
-  ShoppingBag, Bell, BellOff, BarChart3, Menu, Truck, Volume2
+  ShoppingBag, Bell, BellOff, BarChart3, Menu, Truck, Volume2, Printer
 } from 'lucide-react';
 import { MenuItem, Variation, AddOn, AdminOrder } from '../types';
 import { addOnCategories } from '../data/menuData';
 import { useMenu } from '../hooks/useMenu';
 import { useCategories } from '../hooks/useCategories';
 import { useOrders } from '../hooks/useOrders';
+import { useThermalPrinter, isThermalPrintingSupported } from '../hooks/useThermalPrinter';
+import OrderReceipt from './OrderReceipt';
 import {
   isSoundAlertEnabled,
   setSoundAlertEnabled,
@@ -126,6 +128,8 @@ const AdminDashboard: React.FC = () => {
   const [activeNewOrderAlert, setActiveNewOrderAlert] = useState<AdminOrder | null>(null);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [isSlideDrawerOpen, setIsSlideDrawerOpen] = useState(false);
+  const [receiptModalOrder, setReceiptModalOrder] = useState<AdminOrder | null>(null);
+  const printer = useThermalPrinter();
   const initialOrdersCountRef = useRef<number | null>(null);
   const knownOrderIdsRef = useRef<Set<string>>(new Set());
   // Tracks whether the Web Audio API has been unlocked via a user gesture on this device.
@@ -520,6 +524,22 @@ const AdminDashboard: React.FC = () => {
 
         {/* Action Buttons */}
         <div className="space-y-2">
+          {/* Quick Print Receipt Button */}
+          <button
+            type="button"
+            onClick={() => {
+              stopOrderRingtone();
+              const orderToPrint = activeNewOrderAlert;
+              setActiveNewOrderAlert(null);
+              setReceiptModalOrder(orderToPrint);
+            }}
+            className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 rounded-xl font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-2 active:scale-95"
+          >
+            <Printer className="w-4 h-4 text-zinc-950" />
+            <span>I-PRINT ANG RESIBO (THERMAL / BLUETOOTH)</span>
+            <span>🖨️</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -565,7 +585,43 @@ const AdminDashboard: React.FC = () => {
     </div>
   );
 
-  const floatingAlertBanner = incomingOrderModal;
+  // ── RECEIPT MODAL FOR ADMIN DASHBOARD ──────────────────────────────────────────
+  const receiptModalOrderView = receiptModalOrder && (
+    <div className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
+      <div className="w-full max-w-sm my-6 space-y-3">
+        <div className="flex items-center justify-between text-white gap-3">
+          <div className="flex items-center space-x-2">
+            <Printer className="w-5 h-5 text-amber-400" />
+            <div>
+              <h2 className="font-black text-lg">Order Receipt</h2>
+              <p className="text-xs text-zinc-400">Bluetooth Thermal & Browser Printing</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setReceiptModalOrder(null)}
+            className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition"
+            aria-label="Close receipt"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <OrderReceipt
+          order={receiptModalOrder}
+          showCopyButton={true}
+          showPrintButton={true}
+        />
+      </div>
+    </div>
+  );
+
+  const floatingAlertBanner = (
+    <>
+      {incomingOrderModal}
+      {receiptModalOrderView}
+    </>
+  );
 
   // ── LEFT-SIDE SLIDE FEATURES DRAWER (ALL SECTIONS) ──────────────────────────
   const slideFeaturesDrawer = isSlideDrawerOpen && (
@@ -1387,8 +1443,44 @@ const AdminDashboard: React.FC = () => {
                 />
               </div>
 
-              {/* Right: Sound Alert + Logout */}
+              {/* Right: Bluetooth Printer + Sound Alert + Logout */}
               <div className="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
+                {/* Bluetooth Thermal Printer connect / status button */}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (printer.isConnected) {
+                      if (confirm(`Nais mo bang idiskonekta ang printer (${printer.deviceName || 'Thermal Printer'})?`)) {
+                        printer.disconnect();
+                      }
+                    } else {
+                      await printer.connect();
+                    }
+                  }}
+                  disabled={printer.isBusy}
+                  className={`flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+                    printer.isConnected
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
+                      : printer.isBusy
+                      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30 animate-pulse'
+                      : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:text-white hover:border-zinc-500'
+                  }`}
+                  title={
+                    printer.isConnected
+                      ? `Naka-konekta sa ${printer.deviceName || 'Thermal Printer'}. I-click para idiskonekta.`
+                      : 'I-konekta ang Bluetooth Thermal Printer (ESC/POS)'
+                  }
+                >
+                  <Printer className={`w-3.5 h-3.5 ${printer.isConnected ? 'text-emerald-400' : 'text-amber-400'}`} />
+                  <span className="hidden sm:inline">
+                    {printer.isConnected
+                      ? (printer.deviceName ? `🖨️ ${printer.deviceName.slice(0, 10)}` : 'Printer: Connected')
+                      : printer.isBusy
+                      ? 'Connecting...'
+                      : 'Connect Printer'}
+                  </span>
+                </button>
+
                 {/* One-time mobile audio unlock button — disappears after first tap */}
                 {!audioUnlocked && (
                   <button

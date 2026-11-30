@@ -19,7 +19,9 @@ import {
   Menu,
   Copy,
   Check,
-  Download
+  Download,
+  Printer,
+  X
 } from 'lucide-react';
 import { useOrders } from '../hooks/useOrders';
 import { AdminOrder, OrderStatus } from '../types';
@@ -29,7 +31,7 @@ import {
   testOrderChime, 
   stopOrderRingtone 
 } from '../utils/audioAlert';
-import { buildTextReceipt } from './OrderReceipt';
+import OrderReceipt, { buildTextReceipt } from './OrderReceipt';
 import { exportOrdersCsv } from '../utils/exportCsv';
 import { getOrderDeliveryFee } from '../utils/delivery';
 
@@ -75,6 +77,7 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack, onOpenSlideMenu }
   const [searchQuery, setSearchQuery] = useState('');
   const [soundEnabled, setSoundEnabledState] = useState<boolean>(isSoundAlertEnabled());
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
+  const [receiptOrderId, setReceiptOrderId] = useState<string | null>(null);
 
   const handleCopyReceipt = (order: AdminOrder) => {
     const text = buildTextReceipt(order);
@@ -123,6 +126,8 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack, onOpenSlideMenu }
 
     return matchesStatus && matchesSearch;
   });
+
+  const receiptOrder = orders.find((order) => order.id === receiptOrderId) || null;
 
   const countByStatus = {
     all: orders.length,
@@ -403,6 +408,17 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack, onOpenSlideMenu }
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
+                        onClick={() => setReceiptOrderId(order.id)}
+                        title="View and print receipt"
+                        className="flex-1 py-1.5 rounded-xl transition flex items-center justify-center space-x-1.5 text-xs font-bold border bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span className="sm:hidden">Print</span>
+                        <span className="hidden sm:inline">Print Receipt</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => handleCopyReceipt(order)}
                         title="Copy receipt as text"
                         className={`flex-1 py-1.5 rounded-xl transition flex items-center justify-center space-x-1.5 text-xs font-bold border ${
@@ -585,6 +601,36 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack, onOpenSlideMenu }
           </div>
         )}
       </div>
+
+      {receiptOrder && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-start justify-center z-50 p-4 overflow-y-auto">
+          <div className="w-full max-w-sm my-6 space-y-3">
+            <div className="flex items-center justify-between text-white gap-3">
+              <div className="flex items-center space-x-2">
+                <Printer className="w-5 h-5 text-amber-400" />
+                <div>
+                  <h2 className="font-black text-lg">Print Order Receipt</h2>
+                  <p className="text-xs text-zinc-400">Connect a thermal printer or use browser printing.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReceiptOrderId(null)}
+                className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition"
+                aria-label="Close receipt"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <OrderReceipt
+              order={receiptOrder}
+              showCopyButton={true}
+              showPrintButton={true}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

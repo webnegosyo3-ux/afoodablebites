@@ -793,8 +793,12 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
             {/* Receipt + photo reminder + copy button */}
             <OrderReceipt
               order={placedOrder}
+              storeName={siteSettings.site_name}
+              storeLogo={siteSettings.site_logo}
+              currencyCode={siteSettings.currency_code}
               showPhotoReminder={true}
               showCopyButton={true}
+              showPrintButton={true}
             />
 
             {/* Back to main button */}
