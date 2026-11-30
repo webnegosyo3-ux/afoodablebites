@@ -798,7 +798,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
               currencyCode={siteSettings.currency_code}
               showPhotoReminder={true}
               showCopyButton={true}
-              showPrintButton={true}
+              showPrintButton={false}
             />
 
             {/* Back to main button */}
