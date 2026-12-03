@@ -61,6 +61,13 @@ const PricingBreakdown: React.FC<{
       </div>
     )}
 
+    {serviceType === 'pickup' && (
+      <div className="flex items-center justify-between text-sm text-zinc-600">
+        <span>Takeout Fee:</span>
+        <span className="font-black text-zinc-900">{formatMoney(quote.pickupFee, currency)}</span>
+      </div>
+    )}
+
     {serviceType === 'delivery' && quote.selectedLocationName && (
       <div className="flex items-center justify-between text-sm text-zinc-600">
         <span>Location:</span>
@@ -309,9 +316,9 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
                 <label className="block text-sm font-bold text-zinc-800 mb-2">Service Type *</label>
                 <div className="grid grid-cols-3 gap-2.5">
                   {[
-                    { value: 'dine-in', label: 'Dine In', icon: '🍽️' },
-                    { value: 'pickup', label: 'Pickup', icon: '🥡' },
-                    { value: 'delivery', label: 'Delivery', icon: '🛵' }
+                    { value: 'dine-in', label: 'Dine In', icon: '🍽️', note: '' },
+                    { value: 'pickup', label: 'Pickup', icon: '🥡', note: '+₱5' },
+                    { value: 'delivery', label: 'Delivery', icon: '🛵', note: '' }
                   ].map((option) => (
                     <button
                       key={option.value}
@@ -324,6 +331,11 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
                     >
                       <div className="text-2xl mb-1">{option.icon}</div>
                       <div className="text-xs sm:text-sm font-bold">{option.label}</div>
+                      {option.note && (
+                        <div className={`text-[10px] font-black mt-0.5 ${serviceType === option.value ? 'text-white/80' : 'text-amber-600'}`}>
+                          {option.note}
+                        </div>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -335,6 +347,16 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
                   <p className="font-bold">🍽️ Dine-In Order</p>
                   <p className="text-xs text-amber-800 mt-1">
                     Direct pasok ang order sa kusina. Pagkarating mo sa restaurant, nakapila na ito at agad ihahain!
+                  </p>
+                </div>
+              )}
+
+              {/* Pickup notice with ₱5 fee */}
+              {serviceType === 'pickup' && (
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 text-sm text-blue-900">
+                  <p className="font-bold">🥡 Pickup / Takeout Order</p>
+                  <p className="text-xs text-blue-800 mt-1">
+                    May kasamang <strong>₱5 takeout fee</strong> para sa packaging. I-pickup sa counter pagdating mo sa restaurant.
                   </p>
                 </div>
               )}

@@ -3,6 +3,7 @@ import type { AdminOrder, CartItem, DeliveryLocation, ServiceType, SiteSettings 
 export interface DeliveryQuote {
   subtotal: number;
   deliveryFee: number;
+  pickupFee: number;
   total: number;
   freeDeliveryEnabled: boolean;
   freeDeliveryThreshold: number;
@@ -13,6 +14,9 @@ export interface DeliveryQuote {
   selectedLocationName: string | null;
   availableLocationCount: number;
 }
+
+/** ₱5 convenience fee applied to every Pickup / Takeout order */
+export const PICKUP_FEE = 5;
 
 export const roundMoney = (value: number): number => {
   const safeValue = Number.isFinite(value) ? value : 0;
@@ -44,6 +48,7 @@ export const getDeliveryQuote = (
   const freeDeliveryThreshold = roundMoney(nonNegativeNumber(settings.free_delivery_threshold));
   const qualifiesForFreeDelivery = freeDeliveryEnabled && freeDeliveryThreshold > 0 && subtotal >= freeDeliveryThreshold;
   const isDelivery = serviceType === 'delivery';
+  const isPickup  = serviceType === 'pickup';
   const selectedLocation = isDelivery && locationId
     ? activeLocations.find(location => location.id === locationId)
     : undefined;
@@ -55,6 +60,10 @@ export const getDeliveryQuote = (
       ? 0
       : roundMoney(nonNegativeNumber(settings.delivery_fee));
   const deliveryFee = isDelivery && !requiresLocation && configuredFee > 0 && !qualifiesForFreeDelivery ? configuredFee : 0;
+
+  // ₱5 convenience fee for Pickup / Takeout
+  const pickupFee = isPickup ? PICKUP_FEE : 0;
+
   const amountUntilFreeDelivery = isDelivery && freeDeliveryEnabled && freeDeliveryThreshold > 0 && !qualifiesForFreeDelivery
     ? roundMoney(freeDeliveryThreshold - subtotal)
     : 0;
@@ -62,7 +71,8 @@ export const getDeliveryQuote = (
   return {
     subtotal,
     deliveryFee,
-    total: roundMoney(subtotal + deliveryFee),
+    pickupFee,
+    total: roundMoney(subtotal + deliveryFee + pickupFee),
     freeDeliveryEnabled,
     freeDeliveryThreshold,
     qualifiesForFreeDelivery,
