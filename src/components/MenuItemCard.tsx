@@ -177,13 +177,6 @@ const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({
               {item.description}
             </p>
 
-            {/* Add-ons indicator */}
-            {item.addOns && item.addOns.length > 0 && (
-              <div className="inline-flex items-center space-x-1 text-xs text-amber-800 bg-amber-50 font-semibold px-2.5 py-1 rounded-lg border border-amber-200 mb-2">
-                <span>✨</span>
-                <span>Includes Rice, Egg & Soup Add-ons</span>
-              </div>
-            )}
           </div>
         </div>
 
