@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { MenuItem } from '../types';
+import { MenuItem, AddOn } from '../types';
 import { DEFAULT_MENU_ITEMS } from '../data/defaultMenu';
 
 const LOCAL_KEY = 'afoodable_menu_items_v2'; // bumped from v1 — clears old cached images
@@ -70,6 +70,34 @@ const mapRow = (item: any): MenuItem => {
       id: a.id, name: a.name, price: Number(a.price), category: a.category
     })),
   };
+};
+
+// ── Add-on persistence ─────────────────────────────────────────────────────────
+// Keeps the `add_ons` table in sync with an item's add-on list. Without this,
+// add-ons removed in the admin never get deleted from the DB and keep showing
+// up on the storefront "Customize" screen.
+const syncItemAddOns = async (menuItemId: string, addOns: AddOn[] = []) => {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.from('add_ons').delete().eq('menu_item_id', menuItemId);
+    if (addOns.length > 0) {
+      const { error } = await supabase
+        .from('add_ons')
+        .upsert(
+          addOns.map(a => ({
+            id: a.id,
+            menu_item_id: menuItemId,
+            name: a.name,
+            price: a.price,
+            category: a.category || 'Add-ons',
+          })),
+          { onConflict: 'id' }
+        );
+      if (error) console.warn('[Menu] add-on upsert warning:', error.message);
+    }
+  } catch (err) {
+    console.warn('[Menu] add-on sync error:', err);
+  }
 };
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
@@ -267,6 +295,7 @@ export const useMenu = () => {
         } else if (data) {
           const withRealId = updated.map(i => i.id === tempId ? { ...newItem, id: data.id } : i);
           persist(withRealId);
+          await syncItemAddOns(data.id, newItem.addOns);
           return data;
         }
       } catch (err) {
@@ -335,6 +364,12 @@ export const useMenu = () => {
         if (upsertError) {
           console.warn('[Menu] Supabase upsert error:', upsertError.message);
         }
+
+        // Only re-sync add-ons when the save actually changes them, so
+        // availability/category toggles don't needlessly rewrite the table.
+        if (updates.addOns !== undefined) {
+          await syncItemAddOns(targetItem.id, targetItem.addOns);
+        }
       } catch (err) {
         console.warn('[Menu] Supabase update error — saved locally:', err);
       }
@@ -344,7 +379,22 @@ export const useMenu = () => {
   // ── Delete ───────────────────────────────────────────────────────────────────
   const deleteMenuItem = async (id: string) => {
     const currentList = loadLocal() ?? menuItems;
-    const updated = currentList.filter(i => i.id !== id);
+    const deletedItem = currentList.find(i => i.id === id);
+    let updated = currentList.filter(i => i.id !== id);
+
+    // Deleting an add-on item (Add-ons & Extras) must also strip the matching
+    // add-on from every meal, otherwise it keeps appearing in "Customize".
+    const removedAddOnName = deletedItem?.name?.trim().toLowerCase();
+    if (deletedItem?.category === 'add-ons' && removedAddOnName) {
+      updated = updated.map(item => {
+        if (!item.addOns?.length) return item;
+        const remaining = item.addOns.filter(
+          a => a.name.trim().toLowerCase() !== removedAddOnName
+        );
+        return remaining.length === item.addOns.length ? item : { ...item, addOns: remaining };
+      });
+    }
+
     persist(updated);
 
     if (isSupabaseConfigured) {
@@ -355,6 +405,16 @@ export const useMenu = () => {
           .eq('id', id);
         if (deleteError) {
           console.warn('[Menu] Supabase delete error:', deleteError.message);
+        }
+
+        if (deletedItem?.category === 'add-ons' && deletedItem.name) {
+          const { error: addOnDeleteError } = await supabase
+            .from('add_ons')
+            .delete()
+            .ilike('name', deletedItem.name.trim());
+          if (addOnDeleteError) {
+            console.warn('[Menu] Supabase add-on delete error:', addOnDeleteError.message);
+          }
         }
       } catch (err) {
         console.warn('[Menu] Supabase delete error:', err);
