@@ -77,6 +77,8 @@ const mapRow = (d: any): AdminOrder => ({
   status: (d.status as OrderStatus) ?? 'pending',
   createdAt: d.created_at ?? new Date().toISOString(),
   updatedAt: d.updated_at ?? new Date().toISOString(),
+  riderName: d.rider_name ?? d.riderName ?? undefined,
+  assignedAt: d.assigned_at ?? d.assignedAt ?? undefined,
 });
 
 // ─── Dispatch a cross-component new-order event ───────────────────────────────
@@ -335,6 +337,27 @@ export const useOrders = () => {
     }
   };
 
+  // ─── Assign order to a delivery rider ───────────────────────────────────────
+  const assignOrderToRider = async (id: string, riderName: string) => {
+    const now = new Date().toISOString();
+    const updated = cachedOrders.map((o) =>
+      o.id === id ? { ...o, riderName, assignedAt: now, updatedAt: now } : o
+    );
+    saveLocalOrders(updated);
+    notifySubscribers(updated);
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase
+          .from('orders')
+          .update({ rider_name: riderName, assigned_at: now, updated_at: now })
+          .eq('id', id);
+      } catch (err) {
+        console.warn('[Orders] Assign rider error:', err);
+      }
+    }
+  };
+
   // ─── Delete single order ────────────────────────────────────────────────────
   const deleteOrder = async (id: string) => {
     const updated = cachedOrders.filter((o) => o.id !== id);
@@ -370,6 +393,7 @@ export const useOrders = () => {
     error,
     createOrder,
     updateOrderStatus,
+    assignOrderToRider,
     deleteOrder,
     clearAllOrders,
     refetch: () => fetchOrders(false),

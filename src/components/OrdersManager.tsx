@@ -21,6 +21,7 @@ import {
   Check,
   Download,
   Printer,
+  Truck,
   X
 } from 'lucide-react';
 import { useOrders } from '../hooks/useOrders';
@@ -493,6 +494,16 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack, onOpenSlideMenu }
                         </span>
                       )}
                     </div>
+
+                    {order.riderName && (
+                      <div>
+                        <span className="text-zinc-500 block mb-0.5">Assigned Rider</span>
+                        <span className="font-bold text-emerald-400 flex items-center space-x-1">
+                          <Truck className="w-3 h-3" />
+                          <span>{order.riderName}</span>
+                        </span>
+                      </div>
+                    )}
 
                     {order.address && (
                       <div className="sm:col-span-2 md:col-span-4 pt-1 border-t border-zinc-800/60">

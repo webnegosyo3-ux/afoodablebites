@@ -32,6 +32,7 @@ import OrdersManager from './OrdersManager';
 import AnalyticsManager from './AnalyticsManager';
 import CustomerManager from './CustomerManager';
 import UpsellManager from './UpsellManager';
+import RiderManager from './RiderManager';
 
 // ── Shared Topbar ──────────────────────────────────────────────────────────────
 const AdminTopbar: React.FC<{
@@ -118,7 +119,7 @@ const AdminDashboard: React.FC = () => {
   const { categories } = useCategories();
   const { orders } = useOrders();
   const [currentView, setCurrentView] = useState<
-    'dashboard' | 'items' | 'add' | 'edit' | 'categories' | 'payments' | 'delivery' | 'settings' | 'welcome' | 'orders' | 'analytics' | 'customers' | 'upsells'
+    'dashboard' | 'items' | 'add' | 'edit' | 'categories' | 'payments' | 'delivery' | 'riders' | 'settings' | 'welcome' | 'orders' | 'analytics' | 'customers' | 'upsells'
   >('dashboard');
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -665,7 +666,7 @@ const AdminDashboard: React.FC = () => {
         <div className="flex-1 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
           <div className="text-[10px] font-black text-amber-400 uppercase tracking-wider px-2 py-1 flex items-center justify-between">
             <span>Admin Sections</span>
-            <span className="text-[10px] text-zinc-500 font-mono">11 Modules</span>
+            <span className="text-[10px] text-zinc-500 font-mono">12 Modules</span>
           </div>
 
           {[
@@ -739,6 +740,14 @@ const AdminDashboard: React.FC = () => {
               desc: 'Locations, delivery fees & free delivery',
               action: () => { setCurrentView('delivery'); setIsSlideDrawerOpen(false); },
               highlight: currentView === 'delivery'
+            },
+            {
+              id: 'riders',
+              label: 'Delivery Riders',
+              icon: Users,
+              desc: 'Gumawa ng rider log-in accounts (max 2)',
+              action: () => { setCurrentView('riders'); setIsSlideDrawerOpen(false); },
+              highlight: currentView === 'riders'
             },
             {
               id: 'welcome',
@@ -1392,6 +1401,7 @@ const AdminDashboard: React.FC = () => {
       </>
     );
   }
+  if (currentView === 'riders') return <>{floatingAlertBanner}{slideFeaturesDrawer}<RiderManager onBack={() => setCurrentView('dashboard')} onOpenSlideMenu={() => setIsSlideDrawerOpen(true)} /></>;
   if (currentView === 'welcome') return <>{floatingAlertBanner}{slideFeaturesDrawer}<WelcomePageManager onBack={() => setCurrentView('dashboard')} onOpenSlideMenu={() => setIsSlideDrawerOpen(true)} /></>;
 
   if (currentView === 'settings') {

@@ -8,6 +8,7 @@ import Cart from './components/Cart';
 import Checkout from './components/Checkout';
 import FloatingCartButton from './components/FloatingCartButton';
 import AdminDashboard from './components/AdminDashboard';
+import DeliveryRiderPage from './components/DeliveryRiderPage';
 import WelcomePage from './components/WelcomePage';
 import { useMenu } from './hooks/useMenu';
 
@@ -121,6 +122,7 @@ function App() {
       <Routes>
         <Route path="/" element={<MainApp />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/delivery" element={<DeliveryRiderPage />} />
       </Routes>
     </Router>
   );

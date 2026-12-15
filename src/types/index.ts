@@ -130,6 +130,17 @@ export interface AdminOrder {
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
+  // Delivery rider assignment
+  riderName?: string;
+  assignedAt?: string;
+}
+
+// Delivery Rider accounts (created by the owner in the admin dashboard)
+export interface Rider {
+  id: string;
+  name: string;
+  password: string;
+  createdAt: string;
 }
 
 // Upsell Items for Ordering & Admin Management

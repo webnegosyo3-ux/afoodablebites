@@ -346,5 +346,30 @@ ON storage.objects FOR DELETE TO public
 USING (bucket_id = 'menu-images');
 
 -- ==============================================================================
+-- 13. DELIVERY RIDER ASSIGNMENT
+-- Adds rider tracking to orders so delivery riders can claim an order from the
+-- /delivery page. Safe to run multiple times.
+-- ==============================================================================
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS rider_name text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS assigned_at timestamptz;
+
+-- ==============================================================================
+-- 14. DELIVERY RIDER ACCOUNTS
+-- Rider log-in accounts created by the owner in the admin dashboard
+-- (Admin Dashboard → Delivery Riders). Maximum of 2 accounts is enforced in-app.
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS riders (
+  id text PRIMARY KEY,
+  name text NOT NULL,
+  password text NOT NULL,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE riders ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can manage riders" ON riders;
+CREATE POLICY "Public can manage riders" ON riders FOR ALL TO public USING (true) WITH CHECK (true);
+
+-- ==============================================================================
 -- ✅ SETUP COMPLETE! Your Afoodable Bites database is now fully populated.
 -- ==============================================================================
