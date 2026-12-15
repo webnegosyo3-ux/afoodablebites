@@ -78,7 +78,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   maxHeight = 600,
   quality   = 0.78,
   sizeHint  = '800 × 600 px',
-  sizeNote  = 'Square o landscape • JPG, PNG, WebP',
+  sizeNote  = 'Square or landscape • JPG, PNG, WebP',
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isLoading,    setIsLoading]    = useState(false);
@@ -91,7 +91,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      alert('Mangyaring pumili ng larawan (JPG, PNG, WebP, GIF, etc.)');
+      alert('Please select a valid image file (JPG, PNG, WebP, GIF, etc.)');
+      return;
+    }
+
+    const MAX_UPLOAD_BYTES = 1 * 1024 * 1024; // 1 MB limit
+    if (file.size > MAX_UPLOAD_BYTES) {
+      alert('File is too large. Maximum upload size is 1 MB.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
@@ -101,7 +108,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     try {
       const compressed = await compressImage(file, maxWidth, maxHeight, quality);
       const estKb = Math.round((compressed.length * 3) / 4 / 1024);
-      setFileSizeNote(`✓ Na-optimize: ~${estKb} KB`);
+      setFileSizeNote(`✓ Optimized: ~${estKb} KB`);
 
       // Try Supabase Storage first; fall back to base64 silently
       let finalUrl = compressed;
@@ -127,7 +134,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       setPreviewOk(true);
     } catch (err) {
       console.error('Image error:', err);
-      alert('Hindi ma-process ang larawan. Subukan ang ibang file.');
+      alert('Could not process the image. Please try another file.');
     } finally {
       setIsLoading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -165,7 +172,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       </div>
 
       {/* Size note */}
-      <p className="text-[11px] text-zinc-500">{sizeNote} — awtomatikong ia-resize at ia-compress bago i-save.</p>
+      <p className="text-[11px] text-zinc-500">{sizeNote} • Max 1 MB — automatically resized and compressed before saving.</p>
 
       {/* Preview */}
       {currentImage && previewOk ? (
@@ -221,7 +228,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           className="flex-1 flex items-center justify-center space-x-2 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-xl text-sm transition active:scale-95"
         >
           <Upload className="w-4 h-4" />
-          <span>{currentImage && previewOk ? 'Palitan ang Image' : 'Mag-upload ng Image'}</span>
+          <span>{currentImage && previewOk ? 'Change Image' : 'Upload Image'}</span>
         </button>
 
         <button
@@ -246,7 +253,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             value={urlInput}
             onChange={e => setUrlInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleUrlSubmit()}
-            placeholder="https://... o link ng larawan"
+            placeholder="https://... or image URL"
             className="flex-1 px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <button

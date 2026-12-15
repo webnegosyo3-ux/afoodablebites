@@ -4,7 +4,6 @@ import { CartItem, ServiceType, AdminOrder } from '../types';
 import { usePaymentMethods } from '../hooks/usePaymentMethods';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import { useOrders } from '../hooks/useOrders';
-import OrderReceipt from './OrderReceipt';
 import { DeliveryQuote, getActiveDeliveryLocations, getDeliveryQuote } from '../utils/delivery';
 
 interface CheckoutProps {
@@ -405,25 +404,35 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
               {/* Delivery Address */}
               {serviceType === 'delivery' && (
                 <>
-                  {activeDeliveryLocations.length > 0 && (
-                    <div>
-                      <label className="block text-sm font-bold text-zinc-800 mb-1.5">Delivery Location *</label>
-                      <select
-                        value={selectedLocationId}
-                        onChange={(e) => setSelectedLocationId(e.target.value)}
-                        className="w-full px-4 py-3 border border-zinc-300 rounded-xl bg-white text-zinc-900 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-200"
-                        required
-                      >
-                        <option value="">Select your location</option>
-                        {activeDeliveryLocations.map((location) => (
-                          <option key={location.id} value={location.id}>
-                            {location.name} — {location.fee === 0 ? 'FREE' : formatMoney(location.fee, currency)}
-                          </option>
-                        ))}
-                      </select>
-                      <p className="text-xs text-zinc-500 mt-1.5">Your selected location determines the delivery fee shown in the order summary.</p>
-                    </div>
-                  )}
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-800 mb-1.5">
+                      Delivery Location {activeDeliveryLocations.length > 0 ? '*' : ''}
+                    </label>
+                    {activeDeliveryLocations.length > 0 ? (
+                      <>
+                        <select
+                          value={selectedLocationId}
+                          onChange={(e) => setSelectedLocationId(e.target.value)}
+                          className="w-full px-4 py-3 border border-zinc-300 rounded-xl bg-white text-zinc-900 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-200"
+                          required
+                        >
+                          <option value="">Select your location</option>
+                          {activeDeliveryLocations.map((location) => (
+                            <option key={location.id} value={location.id}>
+                              {location.name} — {location.fee === 0 ? 'FREE' : formatMoney(location.fee, currency)}
+                            </option>
+                          ))}
+                        </select>
+                        <p className="text-xs text-zinc-500 mt-1.5">Your selected location determines the delivery fee shown in the order summary.</p>
+                      </>
+                    ) : (
+                      <div className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50 text-zinc-600 text-sm">
+                        {settingsLoading
+                          ? 'Loading delivery locations...'
+                          : `Standard Delivery (${deliveryQuote.deliveryFee === 0 ? 'FREE' : formatMoney(deliveryQuote.deliveryFee, currency)}) — you can add specific locations in Admin → Delivery Settings.`}
+                      </div>
+                    )}
+                  </div>
 
                   <div>
                     <label className="block text-sm font-bold text-zinc-800 mb-1.5">Delivery Address *</label>
@@ -801,29 +810,24 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
         </div>
       </div>
 
-      {/* ORDER RECEIPT MODAL */}
+      {/* SIMPLE ORDER CONFIRMED MODAL */}
       {showSuccessModal && placedOrder && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-start justify-center z-50 p-4 overflow-y-auto">
-          <div className="w-full max-w-sm my-6 space-y-3">
-
-            {/* Title */}
-            <div className="text-center">
-              <p className="text-2xl font-black text-white">Order Confirmed! 🎉</p>
-              <p className="text-zinc-300 text-sm mt-0.5">Your receipt is ready below</p>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-zinc-200 text-center space-y-4">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-9 h-9" />
             </div>
 
-            {/* Receipt + photo reminder + copy button */}
-            <OrderReceipt
-              order={placedOrder}
-              storeName={siteSettings.site_name}
-              storeLogo={siteSettings.site_logo}
-              currencyCode={siteSettings.currency_code}
-              showPhotoReminder={true}
-              showCopyButton={true}
-              showPrintButton={false}
-            />
+            <div className="space-y-1.5">
+              <p className="text-2xl font-black text-zinc-900">Order Confirmed! 🎉</p>
+              <p className="text-sm text-zinc-600">
+                Salamat, <span className="font-bold text-zinc-900">{placedOrder.customerName}</span>! Natanggap na namin ang iyong order.
+              </p>
+              <p className="text-xs font-bold text-amber-600 pt-1">
+                Order #{placedOrder.id} • {formatMoney(placedOrder.total, currency)}
+              </p>
+            </div>
 
-            {/* Back to main button */}
             <button
               type="button"
               onClick={handleFinishOrder}
@@ -831,7 +835,6 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, onOr
             >
               Bumalik sa Main Page 🏠
             </button>
-
           </div>
         </div>
       )}

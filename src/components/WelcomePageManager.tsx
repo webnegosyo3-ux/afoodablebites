@@ -103,12 +103,12 @@ const WelcomePageManager: React.FC<WelcomePageManagerProps> = ({ onBack, onOpenS
   const handleOpenAddSlide = () => {
     setEditingSlide(null);
     setSlideForm({
-      badge: '🔥 HOT DEAL',
+      badge: '',
       badgeColor: 'bg-amber-500 text-black',
-      title: '',
+      title: `Slide ${config.slides.length + 1}`,
       subtitle: '',
-      tagline: 'Available daily • Dine-in & Takeout',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=1200&auto=format&fit=crop&q=80'
+      tagline: '',
+      image: ''
     });
     setIsCreatingSlide(true);
   };
@@ -130,25 +130,22 @@ const WelcomePageManager: React.FC<WelcomePageManagerProps> = ({ onBack, onOpenS
   // Save Slide (Add or Update)
   const handleSaveSlide = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slideForm.title.trim()) {
-      alert('Please enter a slide title.');
-      return;
-    }
-    if (!slideForm.subtitle.trim()) {
-      alert('Please enter a slide subtitle/description.');
-      return;
-    }
     if (!slideForm.image.trim()) {
       alert('Please provide an image URL or upload an image.');
       return;
     }
 
+    const slideToSave = {
+      ...slideForm,
+      title: slideForm.title.trim() || `Slide ${config.slides.length + 1}`,
+    };
+
     try {
       setIsSavingSlide(true);
       if (editingSlide) {
-        await updateSlide(editingSlide.id, slideForm);
+        await updateSlide(editingSlide.id, slideToSave);
       } else {
-        await addSlide(slideForm);
+        await addSlide(slideToSave);
       }
       setIsCreatingSlide(false);
       setEditingSlide(null);
@@ -406,10 +403,10 @@ const WelcomePageManager: React.FC<WelcomePageManagerProps> = ({ onBack, onOpenS
                 </span>
               </div>
               <p className="text-zinc-700 mt-1 leading-relaxed">
-                <strong>Resolution:</strong> 1200 × 800 px (o 1920 × 1080 px Full HD). <strong>Ratio:</strong> 16:9 o 4:3 (Landscape).
+                <strong>Resolution:</strong> 1200 × 800 px (or 1920 × 1080 px Full HD). <strong>Ratio:</strong> 16:9 or 4:3 (Landscape).
               </p>
               <p className="text-zinc-600 mt-0.5 leading-relaxed">
-                Siguraduhing nasa gitna ang focus ng pagkain para maganda ang display sa mobile at desktop.
+                Make sure the food subject is centered so it displays cleanly on both mobile and desktop.
               </p>
             </div>
           </div>
@@ -468,24 +465,13 @@ const WelcomePageManager: React.FC<WelcomePageManagerProps> = ({ onBack, onOpenS
                   </div>
 
                   {/* Details */}
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider ${slide.badgeColor}`}>
-                        {slide.badge}
-                      </span>
-                    </div>
-                    <h3 className="text-sm sm:text-base font-bold text-gray-900 break-words line-clamp-2">
-                      {slide.title}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-900">
+                      Slide #{index + 1}
                     </h3>
-                    <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
-                      {slide.subtitle}
+                    <p className="text-xs text-gray-500 mt-0.5 truncate">
+                      {slide.image ? 'Image uploaded' : 'No image uploaded yet'}
                     </p>
-                    {slide.tagline && (
-                      <div className="flex items-center space-x-1 text-[11px] text-amber-600 font-medium pt-0.5">
-                        <Calendar className="w-3 h-3 flex-shrink-0" />
-                        <span className="truncate">{slide.tagline}</span>
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -539,85 +525,8 @@ const WelcomePageManager: React.FC<WelcomePageManagerProps> = ({ onBack, onOpenS
 
             {/* Modal Body */}
             <form onSubmit={handleSaveSlide} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-              
-              {/* Badge & Color */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Badge Text *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={slideForm.badge}
-                    onChange={(e) => setSlideForm(prev => ({ ...prev, badge: e.target.value }))}
-                    placeholder="e.g. 🎉 WEEKEND SPECIAL"
-                    className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Badge Color Theme
-                  </label>
-                  <select
-                    value={slideForm.badgeColor}
-                    onChange={(e) => setSlideForm(prev => ({ ...prev, badgeColor: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
-                  >
-                    {BADGE_COLOR_OPTIONS.map(opt => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Title */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Headline Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={slideForm.title}
-                  onChange={(e) => setSlideForm(prev => ({ ...prev, title: e.target.value }))}
-                  placeholder="e.g. Sizzling Sisig Festival"
-                  className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-bold text-gray-900"
-                />
-              </div>
-
-              {/* Subtitle / Description */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Promo Details / Subtitle *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={slideForm.subtitle}
-                  onChange={(e) => setSlideForm(prev => ({ ...prev, subtitle: e.target.value }))}
-                  placeholder="e.g. Get 2 Sizzling Pork Sisig + 2 Iced Teas for only ₱249!"
-                  className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
-                />
-              </div>
-
-              {/* Tagline / Schedule */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Schedule / Tagline
-                </label>
-                <input
-                  type="text"
-                  value={slideForm.tagline}
-                  onChange={(e) => setSlideForm(prev => ({ ...prev, tagline: e.target.value }))}
-                  placeholder="e.g. Valid Monday to Friday 2PM-5PM"
-                  className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"
-                />
-              </div>
-
               {/* Image Input & Upload */}
-              <div className="space-y-2 pt-1">
+              <div className="space-y-2">
                 <ImageUpload
                   currentImage={slideForm.image || undefined}
                   onImageChange={(url) => setSlideForm(prev => ({ ...prev, image: url || '' }))}
@@ -625,7 +534,7 @@ const WelcomePageManager: React.FC<WelcomePageManagerProps> = ({ onBack, onOpenS
                   maxHeight={720}
                   quality={0.85}
                   sizeHint="1280 × 720 px (16:9)"
-                  sizeNote="Landscape na larawan para sa slideshow • JPG, PNG, WebP"
+                  sizeNote="Landscape image for slideshow • JPG, PNG, WebP"
                 />
               </div>
 

@@ -56,11 +56,11 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setFormError('Pakilagay ang pangalan ng rider.');
+      setFormError('Please enter the rider name.');
       return;
     }
     if (!password.trim()) {
-      setFormError('Pakilagay ang password ng rider.');
+      setFormError('Please enter the rider password.');
       return;
     }
 
@@ -68,7 +68,7 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
       r => r.id !== editingId && r.name.trim().toLowerCase() === name.trim().toLowerCase()
     );
     if (duplicate) {
-      setFormError('May rider account na ganito ang pangalan.');
+      setFormError('A rider account with this name already exists.');
       return;
     }
 
@@ -76,7 +76,7 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
       updateRider(editingId, { name, password });
     } else {
       if (isFull) {
-        setFormError(`Maximum of ${MAX_RIDERS} rider accounts lang ang pwede.`);
+        setFormError(`Maximum of ${MAX_RIDERS} rider accounts allowed.`);
         return;
       }
       addRider(name, password);
@@ -85,7 +85,7 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
   };
 
   const handleDelete = (rider: Rider) => {
-    if (confirm(`Burahin ang rider account ni ${rider.name}?`)) {
+    if (confirm(`Delete rider account for ${rider.name}?`)) {
       deleteRider(rider.id);
       if (editingId === rider.id) resetForm();
     }
@@ -157,8 +157,8 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
             <h2 className="text-white font-bold text-base">Delivery Rider Accounts</h2>
           </div>
           <p className="text-zinc-400 text-xs sm:text-sm">
-            Gumawa ng rider accounts dito (maximum <strong className="text-amber-400">{MAX_RIDERS} accounts</strong> lang).
-            Gagamitin ito ng rider para makapag-login sa Rider Portal at makita ang mga confirmed / ready-to-prepare na delivery orders.
+            Create rider accounts here (maximum <strong className="text-amber-400">{MAX_RIDERS} accounts</strong>).
+            Riders will use these credentials to log in to the Rider Portal and view confirmed / ready-to-prepare delivery orders.
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
             <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Rider Portal Link:</span>
@@ -180,7 +180,7 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-white text-sm flex items-center space-x-2">
                 <User className="w-4 h-4 text-amber-400" />
-                <span>{editingId ? 'I-edit ang Rider Account' : 'Bagong Rider Account'}</span>
+                <span>{editingId ? 'Edit Rider Account' : 'New Rider Account'}</span>
               </h3>
               <button
                 type="button"
@@ -249,9 +249,9 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
             <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center mx-auto text-3xl">
               🛵
             </div>
-            <h3 className="text-lg font-bold text-white">Wala pang rider account</h3>
+            <h3 className="text-lg font-bold text-white">No rider accounts yet</h3>
             <p className="text-xs text-zinc-400 max-w-sm mx-auto">
-              Pindutin ang "Add Rider" para gumawa ng account para sa iyong delivery rider.
+              Click "Add Rider" to create an account for your delivery rider.
             </p>
           </div>
         ) : (
@@ -312,7 +312,7 @@ const RiderManager: React.FC<RiderManagerProps> = ({ onBack, onOpenSlideMenu }) 
 
         {isFull && !isEditing && (
           <p className="text-center text-xs text-zinc-500">
-            Naabot na ang maximum na {MAX_RIDERS} rider accounts. Mag-delete muna ng existing account para makagawa ng bago.
+            Maximum of {MAX_RIDERS} rider accounts reached. Delete an existing account first to create a new one.
           </p>
         )}
       </div>

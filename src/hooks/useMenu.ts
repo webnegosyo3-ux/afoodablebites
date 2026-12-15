@@ -4,7 +4,10 @@ import { MenuItem, AddOn } from '../types';
 import { DEFAULT_MENU_ITEMS } from '../data/defaultMenu';
 
 const LOCAL_KEY = 'afoodable_menu_items_v2'; // bumped from v1 — clears old cached images
+const MENU_CACHE_TS_KEY = 'afoodable_menu_items_ts_v2';
+const MENU_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const MENU_UPDATE_EVENT = 'afoodable_menu_updated';
+let inFlightMenuFetch: Promise<void> | null = null;
 
 // ── localStorage helpers ──────────────────────────────────────────────────────
 const loadLocal = (): MenuItem[] | null => {
@@ -23,6 +26,7 @@ const loadLocal = (): MenuItem[] | null => {
 const saveLocal = (items: MenuItem[]) => {
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(items));
+    localStorage.setItem(MENU_CACHE_TS_KEY, String(Date.now()));
   } catch (err: any) {
     console.warn('[Menu] Storage save notice:', err);
     // If quota exceeded, try cleaning up or saving essential fields
@@ -118,13 +122,29 @@ export const useMenu = () => {
     }
   }, []);
 
-  const fetchMenuItems = useCallback(async () => {
+  const fetchMenuItems = useCallback(async (force = false) => {
     if (!isSupabaseConfigured) {
       const local = loadLocal();
       persist(local ?? DEFAULT_MENU_ITEMS);
       return;
     }
 
+    if (!force) {
+      const local = loadLocal();
+      const ts = Number(localStorage.getItem(MENU_CACHE_TS_KEY) || 0);
+      if (local && ts > 0 && Date.now() - ts < MENU_CACHE_TTL_MS) {
+        setMenuItems(local);
+        return;
+      }
+      if (inFlightMenuFetch) {
+        await inFlightMenuFetch;
+        const fresh = loadLocal();
+        if (fresh && isMountedRef.current) setMenuItems(fresh);
+        return;
+      }
+    }
+
+    const runFetch = async () => {
     try {
       setLoading(true);
 
@@ -184,19 +204,14 @@ export const useMenu = () => {
       const local = loadLocal() ?? [];
       const localMap = new Map(local.map(i => [i.id, i]));
 
-      // Prefer local image over remote (base64, or admin-edited URL)
+      // Prefer remote image from Supabase when present; fall back to local image only if remote is empty
       const merged = formatted.map(remoteItem => {
         const localItem = localMap.get(remoteItem.id);
         if (!localItem) return remoteItem;
         const localImg  = localItem.image;
         const remoteImg = remoteItem.image;
-        const keepLocalImage =
-          localImg && (
-            localImg.startsWith('data:') ||
-            !remoteImg ||
-            localImg !== remoteImg
-          );
-        return keepLocalImage ? { ...remoteItem, image: localImg } : remoteItem;
+        if (remoteImg) return remoteItem;
+        return localImg ? { ...remoteItem, image: localImg } : remoteItem;
       });
 
       // Keep local-only items (not yet synced to Supabase)
@@ -214,6 +229,14 @@ export const useMenu = () => {
       if (isMountedRef.current) {
         setLoading(false);
       }
+    }
+    };
+
+    inFlightMenuFetch = runFetch();
+    try {
+      await inFlightMenuFetch;
+    } finally {
+      inFlightMenuFetch = null;
     }
   }, [persist]);
 
@@ -435,6 +458,6 @@ export const useMenu = () => {
     updateMenuItem,
     deleteMenuItem,
     toggleAvailability,
-    refetch: fetchMenuItems,
+    refetch: () => fetchMenuItems(true),
   };
 };

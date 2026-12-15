@@ -263,10 +263,10 @@ const AdminDashboard: React.FC = () => {
       };
       if (editingItem) { 
         await updateMenuItem(editingItem.id, dataToSave); 
-        alert(`✅ Matagumpay na na-update ang "${dataToSave.name}"!`); 
+        alert(`✅ Successfully updated "${dataToSave.name}"!`); 
       } else { 
         await addMenuItem(dataToSave as Omit<MenuItem, 'id'>); 
-        alert(`✅ Matagumpay na naidagdag ang "${dataToSave.name}" sa menu!`); 
+        alert(`✅ Successfully added "${dataToSave.name}" to the menu!`); 
       }
       setCurrentView('items'); setEditingItem(null);
       setFormData({ name: '', description: '', basePrice: 0, category: 'sizzling-meals', popular: false, available: true, variations: [], addOns: [] });
@@ -467,7 +467,7 @@ const AdminDashboard: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-amber-400 tracking-tight leading-tight uppercase flex items-center space-x-1.5">
-                <span>BAGONG ORDER!</span>
+                <span>NEW ORDER!</span>
                 <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping inline-block" />
               </h3>
               <p className="text-xs text-zinc-400 font-medium">Pumasok ngayon lang sa Kusina 🔥</p>
@@ -537,7 +537,7 @@ const AdminDashboard: React.FC = () => {
             className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 rounded-xl font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-2 active:scale-95"
           >
             <Printer className="w-4 h-4 text-zinc-950" />
-            <span>I-PRINT ANG RESIBO (THERMAL / BLUETOOTH)</span>
+            <span>PRINT RECEIPT (THERMAL / BLUETOOTH)</span>
             <span>🖨️</span>
           </button>
 
@@ -550,7 +550,7 @@ const AdminDashboard: React.FC = () => {
             }}
             className="w-full py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:from-amber-400 hover:to-orange-400 text-white rounded-xl font-black text-sm sm:text-base shadow-lg hover:shadow-orange-500/30 transition-all duration-200 flex items-center justify-center space-x-2 active:scale-95"
           >
-            <span>TINGNAN ANG ORDER</span>
+            <span>VIEW ORDER</span>
             <span>📋</span>
           </button>
 
@@ -566,7 +566,7 @@ const AdminDashboard: React.FC = () => {
               className="w-full py-2.5 bg-amber-500/20 border border-amber-500/50 hover:bg-amber-500/30 text-amber-300 hover:text-amber-200 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center space-x-1.5"
             >
               <Volume2 className="w-4 h-4" />
-              <span>I-tap para marinig ang ringtone 🔔</span>
+              <span>Tap to hear the ringtone 🔔</span>
             </button>
           )}
 
@@ -578,7 +578,7 @@ const AdminDashboard: React.FC = () => {
             }}
             className="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center space-x-1.5"
           >
-            <span>I-mute ang Ringtone & I-sara</span>
+            <span>Mute Ringtone & Close</span>
             <span>🔕</span>
           </button>
         </div>
@@ -745,7 +745,7 @@ const AdminDashboard: React.FC = () => {
               id: 'riders',
               label: 'Delivery Riders',
               icon: Users,
-              desc: 'Gumawa ng rider log-in accounts (max 2)',
+              desc: 'Create rider login accounts (max 2)',
               action: () => { setCurrentView('riders'); setIsSlideDrawerOpen(false); },
               highlight: currentView === 'riders'
             },
@@ -1460,7 +1460,7 @@ const AdminDashboard: React.FC = () => {
                   type="button"
                   onClick={async () => {
                     if (printer.isConnected) {
-                      if (confirm(`Nais mo bang idiskonekta ang printer (${printer.deviceName || 'Thermal Printer'})?`)) {
+                      if (confirm(`Do you want to disconnect the printer (${printer.deviceName || 'Thermal Printer'})?`)) {
                         printer.disconnect();
                       }
                     } else {
@@ -1477,8 +1477,8 @@ const AdminDashboard: React.FC = () => {
                   }`}
                   title={
                     printer.isConnected
-                      ? `Naka-konekta sa ${printer.deviceName || 'Thermal Printer'}. I-click para idiskonekta.`
-                      : 'I-konekta ang Bluetooth Thermal Printer (ESC/POS)'
+                      ? `Connected to ${printer.deviceName || 'Thermal Printer'}. Click to disconnect.`
+                      : 'Connect Bluetooth Thermal Printer (ESC/POS)'
                   }
                 >
                   <Printer className={`w-3.5 h-3.5 ${printer.isConnected ? 'text-emerald-400' : 'text-amber-400'}`} />

@@ -83,6 +83,7 @@ export interface SiteSettings {
   site_name: string;
   site_logo: string;
   site_description: string;
+  store_hours: string;
   currency: string;
   currency_code: string;
   delivery_fee: number;

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Flame, 
-  Sparkles, 
-  Calendar
+  Flame,
+  Clock
 } from 'lucide-react';
 import { useWelcomePage } from '../hooks/useWelcomePage';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 interface WelcomePageProps {
   onOrderNow: () => void;
@@ -12,6 +12,7 @@ interface WelcomePageProps {
 
 const WelcomePage: React.FC<WelcomePageProps> = ({ onOrderNow }) => {
   const { config } = useWelcomePage();
+  const { siteSettings } = useSiteSettings();
   const slides = config.slides && config.slides.length > 0 ? config.slides : [];
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -42,11 +43,13 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onOrderNow }) => {
   return (
     <div className="min-h-screen w-full bg-zinc-950 text-white flex flex-col justify-between relative overflow-hidden select-none">
       {/* Dynamic Full-bleed Ambient Background Image with Dark Vignette */}
-      <div 
-        key={`bg-${slide.id}`}
-        className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-20 scale-105 pointer-events-none"
-        style={{ backgroundImage: `url(${slide.image})` }}
-      />
+      {slide.image && (
+        <div 
+          key={`bg-${slide.id}`}
+          className="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-20 scale-105 pointer-events-none"
+          style={{ backgroundImage: `url(${slide.image})` }}
+        />
+      )}
       
       {/* Dark Vignette Overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/90 via-zinc-950/80 to-zinc-950 pointer-events-none" />
@@ -94,38 +97,22 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onOrderNow }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-6 flex-1 flex flex-col justify-center w-full z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
           
-          {/* Promo Text Column */}
+          {/* Welcome Text Column */}
           <div 
-            key={`promo-text-${slide.id}`} 
-            className="md:col-span-5 flex flex-col justify-center space-y-2.5 text-center md:text-left animate-fade-in order-2 md:order-1"
+            className="md:col-span-5 flex flex-col justify-center space-y-3 text-center md:text-left animate-fade-in order-2 md:order-1"
           >
-            {/* Promo Badge */}
-            <div className="flex justify-center md:justify-start">
-              <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-md ${slide.badgeColor || 'bg-red-600 text-white'}`}>
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{slide.badge}</span>
-              </span>
-            </div>
-
             {/* Title */}
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white drop-shadow-md">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white drop-shadow-md leading-tight">
+              Welcome to{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300">
-                {slide.title}
+                Afoodable Bites
               </span>
             </h2>
 
-            {/* Subtitle */}
-            <p className="text-sm sm:text-base md:text-lg font-medium text-amber-100/90 leading-relaxed drop-shadow-sm">
-              {slide.subtitle}
+            {/* Simple Tagline */}
+            <p className="text-sm sm:text-base md:text-lg font-medium text-amber-100/85 leading-relaxed drop-shadow-sm">
+              {config.tagline || 'Always Serving Hot!'}
             </p>
-
-            {/* Schedule / Tagline */}
-            {slide.tagline && (
-              <p className="text-xs sm:text-sm text-zinc-400 flex items-center justify-center md:justify-start space-x-1.5 pt-0.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                <span>{slide.tagline}</span>
-              </p>
-            )}
           </div>
 
           {/* Promo Visual Image */}
@@ -134,19 +121,21 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onOrderNow }) => {
             className="md:col-span-7 w-full flex flex-col justify-center items-center gap-4 sm:gap-5 animate-scale-in order-1 md:order-2"
           >
             <div className="relative w-full max-w-xl md:max-w-none h-64 sm:h-80 md:h-[420px] lg:h-[480px] xl:h-[520px] rounded-3xl overflow-hidden shadow-2xl bg-zinc-900 group border border-white/5">
-              <img
-                src={slide.image}
-                alt={slide.title}
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                onError={(e) => {
-                  e.currentTarget.src = '/images/afodable-bites-logo.jpg';
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-5">
-                <span className="text-xs sm:text-sm font-bold text-amber-300 bg-black/60 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-white/10">
-                  {slide.badge}
-                </span>
-              </div>
+              {slide.image ? (
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                  onError={(e) => {
+                    e.currentTarget.src = '/images/afodable-bites-logo.jpg';
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-900 to-amber-950/30 p-6">
+                  <Flame className="w-12 h-12 text-amber-500/40" />
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
             </div>
 
             {/* Touch-friendly order action directly below the promo image */}
@@ -182,6 +171,17 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onOrderNow }) => {
           </div>
         )}
       </div>
+
+      {/* Mobile Footer with Store Hours */}
+      {siteSettings.store_hours && (
+        <footer className="md:hidden w-full border-t border-white/10 bg-zinc-950/90 px-4 py-3 text-center text-xs text-zinc-300 z-10">
+          <div className="inline-flex items-center justify-center space-x-1.5">
+            <Clock className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+            <span className="font-semibold text-white">Store Hours:</span>
+            <span>{siteSettings.store_hours}</span>
+          </div>
+        </footer>
+      )}
 
       {/* Seamless Progress Animation */}
       <style>{`

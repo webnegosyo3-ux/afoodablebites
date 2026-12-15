@@ -3,6 +3,15 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { AdminOrder, OrderStatus, CartItem } from '../types';
 
 const LOCAL_STORAGE_KEY = 'afoodable_orders_v1';
+const CLEANUP_TS_KEY = 'afoodable_orders_cleanup_ts_v1';
+const FINISHED_ORDER_RETENTION_MS = 14 * 24 * 60 * 60 * 1000; // 2 weeks
+const CLEANUP_CHECK_INTERVAL_MS = 60 * 60 * 1000; // Check at most once per hour
+
+const isExpiredFinishedOrder = (order: AdminOrder, cutoffMs: number): boolean => {
+  if (order.status !== 'completed' && order.status !== 'cancelled') return false;
+  const refTime = new Date(order.updatedAt || order.createdAt).getTime();
+  return Number.isFinite(refTime) && refTime < cutoffMs;
+};
 
 export interface CreateOrderInput {
   customerName: string;
@@ -24,9 +33,13 @@ let cachedOrders: AdminOrder[] = [];
 let isCacheLoaded = false;
 // Separate flags for read errors vs write - read errors don't block writes
 let ordersTableReadFailed = false;
+let isRealtimeConnected = false;
+let hasReceivedRealtimeEvent = false;
+let lastOrdersFetchAt = 0;
 let globalPollInterval: ReturnType<typeof setInterval> | null = null;
 let realtimeChannel: ReturnType<typeof supabase.channel> | null = null;
 const subscribers = new Set<(orders: AdminOrder[]) => void>();
+const moduleKnownOrderIds = new Set<string>();
 
 // ─── Local storage helpers ────────────────────────────────────────────────────
 const loadLocalOrders = (): AdminOrder[] => {
@@ -47,6 +60,7 @@ const saveLocalOrders = (orders: AdminOrder[]) => {
 };
 
 cachedOrders = loadLocalOrders();
+cachedOrders.forEach((o) => moduleKnownOrderIds.add(o.id));
 isCacheLoaded = true;
 
 // ─── Notify all subscribed component instances ────────────────────────────────
@@ -89,7 +103,7 @@ const dispatchNewOrderEvent = (order: AdminOrder) => {
 };
 
 // ─── Set up Supabase Realtime subscription (once, module-level) ───────────────
-const setupRealtimeSubscription = (knownIds: Set<string>) => {
+const setupRealtimeSubscription = () => {
   if (!isSupabaseConfigured || realtimeChannel) return;
 
   realtimeChannel = supabase
@@ -98,11 +112,12 @@ const setupRealtimeSubscription = (knownIds: Set<string>) => {
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'orders' },
       (payload) => {
+        hasReceivedRealtimeEvent = true;
         const newOrder = mapRow(payload.new);
 
         // Avoid duplicate alerts for orders this device just created
-        if (knownIds.has(newOrder.id)) return;
-        knownIds.add(newOrder.id);
+        if (moduleKnownOrderIds.has(newOrder.id)) return;
+        moduleKnownOrderIds.add(newOrder.id);
 
         // Prepend to cache
         const updated = [newOrder, ...cachedOrders.filter((o) => o.id !== newOrder.id)];
@@ -117,9 +132,12 @@ const setupRealtimeSubscription = (knownIds: Set<string>) => {
       'postgres_changes',
       { event: 'UPDATE', schema: 'public', table: 'orders' },
       (payload) => {
-        const updated = cachedOrders.map((o) =>
-          o.id === payload.new.id ? mapRow(payload.new) : o
-        );
+        hasReceivedRealtimeEvent = true;
+        const mapped = mapRow(payload.new);
+        const exists = cachedOrders.some((o) => o.id === mapped.id);
+        const updated = exists
+          ? cachedOrders.map((o) => (o.id === mapped.id ? mapped : o))
+          : [mapped, ...cachedOrders];
         saveLocalOrders(updated);
         notifySubscribers(updated);
       }
@@ -128,6 +146,7 @@ const setupRealtimeSubscription = (knownIds: Set<string>) => {
       'postgres_changes',
       { event: 'DELETE', schema: 'public', table: 'orders' },
       (payload) => {
+        hasReceivedRealtimeEvent = true;
         const updated = cachedOrders.filter((o) => o.id !== payload.old.id);
         saveLocalOrders(updated);
         notifySubscribers(updated);
@@ -135,9 +154,14 @@ const setupRealtimeSubscription = (knownIds: Set<string>) => {
     )
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') {
+        isRealtimeConnected = true;
         console.info('[Orders] Supabase Realtime connected ✓');
-      } else if (status === 'CHANNEL_ERROR') {
-        console.warn('[Orders] Realtime channel error — polling will cover gaps');
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        isRealtimeConnected = false;
+        hasReceivedRealtimeEvent = false;
+        if (status === 'CHANNEL_ERROR') {
+          console.warn('[Orders] Realtime channel error — fallback polling active');
+        }
       }
     });
 };
@@ -165,17 +189,20 @@ export const useOrders = () => {
       const { data, error: fetchErr } = await supabase
         .from('orders')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(50);
 
       if (fetchErr) {
         // Mark read as failed so we fall back to local, but DO NOT block writes
         ordersTableReadFailed = true;
         console.warn('[Orders] Supabase read error:', fetchErr.message);
+        setError(fetchErr.message);
         notifySubscribers(loadLocalOrders());
         return;
       }
 
       ordersTableReadFailed = false;
+      lastOrdersFetchAt = Date.now();
 
       if (data && Array.isArray(data)) {
         const mapped = data.map(mapRow);
@@ -185,17 +212,35 @@ export const useOrders = () => {
         const localOrders = loadLocalOrders();
         const remoteIds = new Set(mapped.map((o) => o.id));
         const localOnly = localOrders.filter((o) => !remoteIds.has(o.id));
-        const merged = [...mapped, ...localOnly].sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
+        const merged = [...mapped, ...localOnly]
+          .filter((o) => !isExpiredFinishedOrder(o, Date.now() - FINISHED_ORDER_RETENTION_MS))
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
         saveLocalOrders(merged);
         notifySubscribers(merged);
-        // Keep selfKnownIds up to date so we don't self-alert on existing rows
-        merged.forEach((o) => selfKnownIdsRef.current.add(o.id));
+        // Keep known IDs up to date so we don't self-alert on existing rows
+        merged.forEach((o) => {
+          moduleKnownOrderIds.add(o.id);
+          selfKnownIdsRef.current.add(o.id);
+        });
+
+        // Auto-delete finished orders older than 2 weeks from Supabase (throttled to 1x/hour)
+        try {
+          const lastCleanup = Number(localStorage.getItem(CLEANUP_TS_KEY) || 0);
+          if (Date.now() - lastCleanup >= CLEANUP_CHECK_INTERVAL_MS) {
+            localStorage.setItem(CLEANUP_TS_KEY, String(Date.now()));
+            const cutoffIso = new Date(Date.now() - FINISHED_ORDER_RETENTION_MS).toISOString();
+            void supabase
+              .from('orders')
+              .delete()
+              .in('status', ['completed', 'cancelled'])
+              .lt('updated_at', cutoffIso);
+          }
+        } catch {}
       }
     } catch (err) {
       console.warn('[Orders] Fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load orders');
       notifySubscribers(loadLocalOrders());
     } finally {
       setLoading(false);
@@ -213,7 +258,7 @@ export const useOrders = () => {
     fetchOrders(true);
 
     // Set up Realtime subscription (creates it once at module level)
-    setupRealtimeSubscription(selfKnownIdsRef.current);
+    setupRealtimeSubscription();
 
     // Cross-tab sync via storage events (same browser, different tabs)
     const handleStorageChange = (e: StorageEvent) => {
@@ -221,8 +266,9 @@ export const useOrders = () => {
         const fresh = loadLocalOrders();
         // Find orders we haven't seen yet
         fresh
-          .filter((o) => !selfKnownIdsRef.current.has(o.id) && o.status === 'pending')
+          .filter((o) => !moduleKnownOrderIds.has(o.id) && o.status === 'pending')
           .forEach((o) => {
+            moduleKnownOrderIds.add(o.id);
             selfKnownIdsRef.current.add(o.id);
             dispatchNewOrderEvent(o);
           });
@@ -231,16 +277,37 @@ export const useOrders = () => {
     };
     window.addEventListener('storage', handleStorageChange);
 
-    // Polling as a safety net (every 10 s when Realtime is connected, every 5 s if not)
+    // Fallback polling: skip when tab is hidden; once Realtime has actually
+    // delivered events, relax polling to 2 minutes, otherwise poll every 20s
+    // so new orders still appear even if Realtime publication isn't active.
     if (!globalPollInterval) {
       globalPollInterval = setInterval(() => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        const minGap = isRealtimeConnected && hasReceivedRealtimeEvent ? 120_000 : 20_000;
+        if (Date.now() - lastOrdersFetchAt < minGap) return;
         fetchOrders(false);
-      }, 10_000);
+      }, 20_000);
+    }
+
+    const handleVisibilityChange = () => {
+      if (
+        typeof document !== 'undefined' &&
+        !document.hidden &&
+        Date.now() - lastOrdersFetchAt >= 10_000
+      ) {
+        fetchOrders(false);
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
     }
 
     return () => {
       subscribers.delete(setOrders);
       window.removeEventListener('storage', handleStorageChange);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
       if (subscribers.size === 0) {
         if (globalPollInterval) {
           clearInterval(globalPollInterval);
@@ -250,6 +317,8 @@ export const useOrders = () => {
         if (realtimeChannel) {
           supabase.removeChannel(realtimeChannel);
           realtimeChannel = null;
+          isRealtimeConnected = false;
+          hasReceivedRealtimeEvent = false;
         }
       }
     };
@@ -274,6 +343,7 @@ export const useOrders = () => {
     notifySubscribers(updated);
 
     // Mark as self-known so the Realtime INSERT event doesn't double-notify
+    moduleKnownOrderIds.add(orderId);
     selfKnownIdsRef.current.add(orderId);
 
     // Fire same-tab popup immediately (admin might have this tab open too)
@@ -282,7 +352,7 @@ export const useOrders = () => {
     // Persist to Supabase — always attempt this regardless of read errors
     if (isSupabaseConfigured) {
       try {
-        const payload: Record<string, unknown> = {
+        const basePayload: Record<string, unknown> = {
           id: orderId,
           customer_name: input.customerName,
           contact_number: input.contactNumber,
@@ -291,8 +361,6 @@ export const useOrders = () => {
           landmark: input.landmark ?? null,
           pickup_time: input.pickupTime ?? null,
           payment_method: input.paymentMethod,
-          payment_sender_name: input.paymentSenderName ?? null,
-          payment_reference_number: input.paymentReferenceNumber ?? null,
           total: input.total,
           items: input.items,
           notes: input.notes ?? null,
@@ -301,12 +369,21 @@ export const useOrders = () => {
           updated_at: now,
         };
 
-        const { error: insertErr } = await supabase.from('orders').insert(payload);
+        const fullPayload: Record<string, unknown> = {
+          ...basePayload,
+          payment_sender_name: input.paymentSenderName ?? null,
+          payment_reference_number: input.paymentReferenceNumber ?? null,
+        };
+
+        const { error: insertErr } = await supabase.from('orders').insert(fullPayload);
         if (insertErr) {
           console.warn('[Orders] Supabase insert error:', insertErr.message);
-          // Order is already saved to localStorage — customer is not affected.
-          // Admin on same device will see it; cross-device admin will miss it
-          // only until the next poll cycle (10 s).
+          // Retry without optional payment verification columns in case DB schema
+          // was created from an older setup script without those columns.
+          const { error: fallbackErr } = await supabase.from('orders').insert(basePayload);
+          if (fallbackErr) {
+            console.warn('[Orders] Supabase fallback insert error:', fallbackErr.message);
+          }
         }
       } catch (err) {
         console.warn('[Orders] Supabase insert exception:', err);
@@ -358,6 +435,27 @@ export const useOrders = () => {
     }
   };
 
+  // ─── Unassign order from a delivery rider ──────────────────────────────────
+  const unassignOrderFromRider = async (id: string) => {
+    const now = new Date().toISOString();
+    const updated = cachedOrders.map((o) =>
+      o.id === id ? { ...o, riderName: undefined, assignedAt: undefined, updatedAt: now } : o
+    );
+    saveLocalOrders(updated);
+    notifySubscribers(updated);
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase
+          .from('orders')
+          .update({ rider_name: null, assigned_at: null, updated_at: now })
+          .eq('id', id);
+      } catch (err) {
+        console.warn('[Orders] Unassign rider error:', err);
+      }
+    }
+  };
+
   // ─── Delete single order ────────────────────────────────────────────────────
   const deleteOrder = async (id: string) => {
     const updated = cachedOrders.filter((o) => o.id !== id);
@@ -394,6 +492,7 @@ export const useOrders = () => {
     createOrder,
     updateOrderStatus,
     assignOrderToRider,
+    unassignOrderFromRider,
     deleteOrder,
     clearAllOrders,
     refetch: () => fetchOrders(false),

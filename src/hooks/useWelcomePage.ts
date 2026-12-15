@@ -15,7 +15,7 @@ export const DEFAULT_WELCOME_CONFIG: WelcomePageConfig = {
       title: 'Barkada Feast Special',
       subtitle: 'Order 3 Sizzling Meals & Get 1 Free Drink + Mushroom Soup!',
       tagline: 'Available every Saturday & Sunday',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=1200&auto=format&fit=crop&q=80'
+      image: ''
     },
     {
       id: 'slide-2',
@@ -24,7 +24,7 @@ export const DEFAULT_WELCOME_CONFIG: WelcomePageConfig = {
       title: 'Lunch Sizzler Combo',
       subtitle: 'Sizzling Pork Sisig + Extra Garlic Rice & Cold Drink for only ₱149!',
       tagline: '11:00 AM to 2:00 PM Daily',
-      image: 'https://images.unsplash.com/photo-1558030006-450675393462?w=1200&auto=format&fit=crop&q=80'
+      image: ''
     },
     {
       id: 'slide-3',
@@ -33,7 +33,7 @@ export const DEFAULT_WELCOME_CONFIG: WelcomePageConfig = {
       title: 'Budget Bites Meal',
       subtitle: 'Steamed Siomai Rice + Cold House Blend Iced Tea for ₱89 Only!',
       tagline: 'Pang-masa sarap everyday',
-      image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=1200&auto=format&fit=crop&q=80'
+      image: ''
     },
     {
       id: 'slide-4',
@@ -42,7 +42,7 @@ export const DEFAULT_WELCOME_CONFIG: WelcomePageConfig = {
       title: 'Live Acoustic Dinner Nights',
       subtitle: 'Chill and enjoy your hot sizzling favorites with live acoustic music!',
       tagline: 'Every Friday & Saturday • 6:00 PM onwards',
-      image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80'
+      image: ''
     },
     {
       id: 'slide-5',
@@ -51,7 +51,7 @@ export const DEFAULT_WELCOME_CONFIG: WelcomePageConfig = {
       title: 'Events & Party Trays',
       subtitle: 'Large pans of Sizzling Sisig, Stir-Fry & Chicken Fillet for your celebrations!',
       tagline: 'Book your orders in advance',
-      image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&auto=format&fit=crop&q=80'
+      image: ''
     }
   ]
 };

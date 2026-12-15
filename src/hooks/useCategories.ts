@@ -13,6 +13,9 @@ export interface Category {
 }
 
 const LOCAL_KEY = 'afoodable_categories_v1';
+const CACHE_TS_KEY = 'afoodable_categories_ts_v1';
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let inFlightCategoriesFetch: Promise<void> | null = null;
 
 const loadLocal = (): Category[] | null => {
   try {
@@ -26,7 +29,10 @@ const loadLocal = (): Category[] | null => {
 };
 
 const saveLocal = (cats: Category[]) => {
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(cats)); } catch {}
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(cats));
+    localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
+  } catch {}
 };
 
 export const useCategories = () => {
@@ -41,11 +47,26 @@ export const useCategories = () => {
     setCategories(cats);
   }, []);
 
-  const fetchCategories = useCallback(async () => {
+  const fetchCategories = useCallback(async (force = false) => {
     if (!isSupabaseConfigured) {
       persist(loadLocal() ?? DEFAULT_CATEGORIES);
       return;
     }
+    if (!force) {
+      const local = loadLocal();
+      const ts = Number(localStorage.getItem(CACHE_TS_KEY) || 0);
+      if (local && ts > 0 && Date.now() - ts < CACHE_TTL_MS) {
+        setCategories(local);
+        return;
+      }
+      if (inFlightCategoriesFetch) {
+        await inFlightCategoriesFetch;
+        const fresh = loadLocal();
+        if (fresh) setCategories(fresh);
+        return;
+      }
+    }
+    const runFetch = async () => {
     try {
       setLoading(true);
       const { data, error: fetchError } = await supabase
@@ -76,6 +97,13 @@ export const useCategories = () => {
       setError(err instanceof Error ? err.message : 'Using cached categories');
     } finally {
       setLoading(false);
+    }
+    };
+    inFlightCategoriesFetch = runFetch();
+    try {
+      await inFlightCategoriesFetch;
+    } finally {
+      inFlightCategoriesFetch = null;
     }
   }, [persist]);
 
@@ -174,6 +202,6 @@ export const useCategories = () => {
     updateCategory,
     deleteCategory,
     reorderCategories,
-    refetch: fetchCategories,
+    refetch: () => fetchCategories(true),
   };
 };

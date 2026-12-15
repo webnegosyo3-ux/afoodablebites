@@ -77,7 +77,7 @@ const UpsellManager: React.FC<UpsellManagerProps> = ({ onBack, onOpenSlideMenu }
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || formData.price <= 0) {
-      alert('Pakilagay ang pangalan at tamang presyo ng upsell item.');
+      alert('Please enter a valid name and price for the upsell item.');
       return;
     }
 
@@ -93,7 +93,7 @@ const UpsellManager: React.FC<UpsellManagerProps> = ({ onBack, onOpenSlideMenu }
   const handleImportMenuItem = (menuItem: any) => {
     setFormData({
       name: menuItem.name,
-      description: menuItem.description || 'Paboritong dagdag sa inyong order',
+      description: menuItem.description || 'Popular add-on for your order',
       price: menuItem.isOnDiscount && menuItem.discountPrice ? menuItem.discountPrice : menuItem.basePrice,
       category: 'Menu Add-on',
       image: menuItem.image || '',
@@ -164,13 +164,13 @@ const UpsellManager: React.FC<UpsellManagerProps> = ({ onBack, onOpenSlideMenu }
               <span>Ordering Upsell & Add-on Suggestions</span>
             </h2>
             <p className="text-zinc-400 text-xs sm:text-sm">
-              Lalabas ang mga items na ito sa Cart bago mag-checkout ("Complete Your Meal!") para maengganyo ang customer na magdagdag ng Extra Rice, Drinks, Egg, at Dips.
+              These items appear in the Cart before checkout ("Complete Your Meal!") to encourage customers to add Extra Rice, Drinks, Egg, and Dips.
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
-              if (confirm('Ibalik sa default upsell recommendations?')) {
+              if (confirm('Reset to default upsell recommendations?')) {
                 resetToDefault();
               }
             }}
@@ -396,7 +396,7 @@ const UpsellManager: React.FC<UpsellManagerProps> = ({ onBack, onOpenSlideMenu }
                   <button
                     type="button"
                     onClick={() => {
-                      if (confirm(`Tanggalin ang "${item.name}" sa upsells?`)) {
+                      if (confirm(`Remove "${item.name}" from upsells?`)) {
                         deleteUpsell(item.id);
                       }
                     }}
@@ -413,8 +413,8 @@ const UpsellManager: React.FC<UpsellManagerProps> = ({ onBack, onOpenSlideMenu }
           {upsells.length === 0 && (
             <div className="col-span-full py-16 text-center bg-zinc-900 border border-zinc-800 rounded-2xl">
               <Sparkles className="w-10 h-10 text-zinc-600 mx-auto mb-3" />
-              <p className="text-white font-bold">Walang Upsell Items</p>
-              <p className="text-zinc-500 text-xs mt-1">Magdagdag ng mga sikat na add-on o drinks para sa inyong customer.</p>
+              <p className="text-white font-bold">No Upsell Items</p>
+              <p className="text-zinc-500 text-xs mt-1">Add popular add-ons or drinks for your customers.</p>
               <button
                 type="button"
                 onClick={handleStartAdd}

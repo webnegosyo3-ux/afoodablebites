@@ -15,10 +15,10 @@ const inputCls =
   'w-full px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-white placeholder-zinc-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition';
 const labelCls = 'block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5';
 
-type FilterKey = 'available' | 'mine' | 'all';
+type FilterKey = 'available' | 'mine' | 'confirmed';
 
 const DeliveryRiderPage: React.FC = () => {
-  const { orders, assignOrderToRider, refetch } = useOrders();
+  const { orders, loading, error, updateOrderStatus, assignOrderToRider, unassignOrderFromRider, refetch } = useOrders();
   const { riders } = useRiders();
 
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -34,23 +34,32 @@ const DeliveryRiderPage: React.FC = () => {
   const [justAssigned, setJustAssigned] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  // Only confirmed, ready-to-prepare delivery orders are shown to riders.
-  const deliveryOrders = useMemo(
-    () => orders.filter(o => o.serviceType === 'delivery' && o.status === 'preparing'),
+  // Active orders (pending/preparing) for Available & My Deliveries;
+  // Done deliveries (completed) go to the Confirmed tab.
+  const activeOrders = useMemo(
+    () => orders.filter(o => o.status === 'pending' || o.status === 'preparing'),
     [orders]
   );
 
+  // Done deliveries (completed) scoped to the logged-in rider only.
+  const completedOrders = useMemo(
+    () => orders.filter(o => o.status === 'completed' && o.riderName === riderName),
+    [orders, riderName]
+  );
+
   const counts = {
-    available: deliveryOrders.filter(o => !o.riderName).length,
-    mine: deliveryOrders.filter(o => o.riderName === riderName).length,
-    all: deliveryOrders.length,
+    available: activeOrders.filter(o => !o.riderName).length,
+    mine: activeOrders.filter(o => o.riderName === riderName).length,
+    confirmed: completedOrders.length,
   };
 
-  const visibleOrders = deliveryOrders.filter(o => {
-    if (filter === 'available') return !o.riderName;
-    if (filter === 'mine') return o.riderName === riderName;
-    return true;
-  });
+  // In Available tab: show unassigned orders + active orders assigned to other riders (so rider sees who took them)
+  const visibleOrders =
+    filter === 'available'
+      ? activeOrders.filter(o => o.riderName !== riderName)
+      : filter === 'mine'
+      ? activeOrders.filter(o => o.riderName === riderName)
+      : completedOrders;
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +84,7 @@ const DeliveryRiderPage: React.FC = () => {
     setIsAuthenticated(true);
     setLoginError('');
     setPassword('');
+    refetch();
   };
 
   const handleLogout = () => {
@@ -84,10 +94,23 @@ const DeliveryRiderPage: React.FC = () => {
     setNameInput(riderName);
   };
 
+  const hasActiveAssignedOrder = counts.mine > 0;
+
   const handleAssign = (order: AdminOrder) => {
+    if (hasActiveAssignedOrder) return;
     assignOrderToRider(order.id, riderName);
     setJustAssigned(order.id);
     setTimeout(() => setJustAssigned(null), 2500);
+  };
+
+  const handleUnassign = (order: AdminOrder) => {
+    unassignOrderFromRider(order.id);
+    if (justAssigned === order.id) setJustAssigned(null);
+  };
+
+  const handleDoneDelivery = (order: AdminOrder) => {
+    updateOrderStatus(order.id, 'completed');
+    if (justAssigned === order.id) setJustAssigned(null);
   };
 
   const handleCopy = (text: string, fieldKey: string) => {
@@ -233,11 +256,12 @@ const DeliveryRiderPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-zinc-700 transition active:scale-95"
+                disabled={loading}
+                className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-zinc-700 transition active:scale-95 disabled:opacity-60"
                 title="Refresh orders"
                 aria-label="Refresh orders"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
               <button
                 type="button"
@@ -258,7 +282,7 @@ const DeliveryRiderPage: React.FC = () => {
           {([
             { key: 'available', label: 'Available' },
             { key: 'mine', label: 'My Deliveries' },
-            { key: 'all', label: 'All' },
+            { key: 'confirmed', label: 'Confirmed' },
           ] as const).map(tab => {
             const isActive = filter === tab.key;
             return (
@@ -285,17 +309,43 @@ const DeliveryRiderPage: React.FC = () => {
           })}
         </div>
 
+        {/* Connection / Read Error Banner */}
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/30 text-red-300 rounded-2xl px-4 py-3 text-xs flex items-center justify-between gap-2">
+            <span>Hindi ma-sync ang orders sa server: {error}</span>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-bold text-red-200 flex-shrink-0"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Confirmed Section Info Note */}
+        {filter === 'confirmed' && (
+          <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl px-4 py-3 text-xs text-zinc-400 flex items-center space-x-2">
+            <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
+            <span>
+              Paalala: Ang mga natapos na delivery (<span className="text-emerald-400 font-semibold">Done Delivery</span>) ay awtomatikong mabubura pagkatapos ng <span className="text-white font-semibold">2 weeks</span>.
+            </span>
+          </div>
+        )}
+
         {/* Orders */}
         {visibleOrders.length === 0 ? (
           <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-12 text-center space-y-3">
             <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center mx-auto text-3xl">
               🛵
             </div>
-            <h3 className="text-lg font-bold text-white">No delivery orders</h3>
+            <h3 className="text-lg font-bold text-white">Walang order</h3>
             <p className="text-xs text-zinc-400 max-w-sm mx-auto">
               {filter === 'mine'
-                ? 'You have not claimed any delivery order yet.'
-                : 'Confirmed delivery orders ready for preparation will appear here.'}
+                ? 'Wala ka pang na-claim na order.'
+                : filter === 'confirmed'
+                ? 'Wala pang natapos na delivery.'
+                : 'Mga bagong order ay awtomatikong lalabas dito.'}
             </p>
           </div>
         ) : (
@@ -321,13 +371,22 @@ const DeliveryRiderPage: React.FC = () => {
                         <h3 className="font-bold text-white text-base leading-tight truncate">
                           {order.customerName}
                         </h3>
-                        <p className="text-xs text-zinc-400 mt-0.5 flex items-center space-x-1">
-                          <Clock className="w-3 h-3" />
-                          <span>{formatTimestamp(order.createdAt)}</span>
+                        <p className="text-xs text-zinc-400 mt-0.5 flex items-center flex-wrap gap-x-2 gap-y-1">
+                          <span className="flex items-center space-x-1">
+                            <Clock className="w-3 h-3" />
+                            <span>{formatTimestamp(order.createdAt)}</span>
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-zinc-300 tracking-wide">
+                            {order.serviceType === 'delivery' ? '🛵 Delivery' : order.serviceType === 'pickup' ? '🥡 Pickup' : '🍽️ Dine In'}
+                          </span>
                         </p>
                       </div>
                     </div>
-                    {isMine ? (
+                    {order.status === 'completed' ? (
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-emerald-500/15 text-emerald-400 border-emerald-500/40 flex items-center space-x-1 flex-shrink-0">
+                        <CheckCircle2 className="w-3 h-3" /><span>Done Delivery</span>
+                      </span>
+                    ) : isMine ? (
                       <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-emerald-500/15 text-emerald-400 border-emerald-500/40 flex items-center space-x-1 flex-shrink-0">
                         <CheckCircle2 className="w-3 h-3" /><span>Assigned to You</span>
                       </span>
@@ -336,8 +395,18 @@ const DeliveryRiderPage: React.FC = () => {
                         {order.riderName}
                       </span>
                     ) : (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-amber-500/15 text-amber-400 border-amber-500/40 flex items-center space-x-1 flex-shrink-0">
-                        <Flame className="w-3 h-3" /><span>Ready</span>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold border flex items-center space-x-1 flex-shrink-0 ${
+                          order.status === 'pending'
+                            ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                            : 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+                        }`}
+                      >
+                        {order.status === 'pending' ? (
+                          <><Clock className="w-3 h-3" /><span>Bagong Order</span></>
+                        ) : (
+                          <><Flame className="w-3 h-3" /><span>Ready</span></>
+                        )}
                       </span>
                     )}
                   </div>
@@ -422,15 +491,35 @@ const DeliveryRiderPage: React.FC = () => {
                     <div>
                       <span className="text-[11px] text-zinc-500 block">Order Total</span>
                       <span className="text-lg font-black text-amber-400">₱{order.total}</span>
-                      <span className="text-[11px] text-zinc-400 block">
-                        Delivery fee: ₱{getOrderDeliveryFee(order)}
-                      </span>
+                      {order.serviceType === 'delivery' && (
+                        <span className="text-[11px] text-zinc-400 block">
+                          Delivery fee: ₱{getOrderDeliveryFee(order)}
+                        </span>
+                      )}
                     </div>
 
-                    {isMine ? (
-                      <div className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 font-bold text-sm">
+                    {order.status === 'completed' ? (
+                      <div className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 font-bold text-sm">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Assigned</span>
+                        <span>Done Delivery{order.riderName ? ` • ${order.riderName}` : ''}</span>
+                      </div>
+                    ) : isMine ? (
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleDoneDelivery(order)}
+                          className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow transition active:scale-95"
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Done Delivery</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUnassign(order)}
+                          className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-red-500/15 text-zinc-300 hover:text-red-400 border border-zinc-700 hover:border-red-500/40 font-bold text-sm transition active:scale-95"
+                        >
+                          <span>Unassign</span>
+                        </button>
                       </div>
                     ) : isTaken ? (
                       <div className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-zinc-800 text-zinc-400 border border-zinc-700 font-bold text-sm">
@@ -441,14 +530,20 @@ const DeliveryRiderPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleAssign(order)}
-                        className={`inline-flex items-center justify-center space-x-2 px-6 py-2.5 rounded-xl font-bold text-sm shadow transition-all active:scale-95 ${
+                        disabled={hasActiveAssignedOrder}
+                        title={hasActiveAssignedOrder ? 'Isang order lang ang pwedeng i-assign. I-unassign muna ang kasalukuyang order.' : 'Assign this order to you'}
+                        className={`inline-flex items-center justify-center space-x-2 px-6 py-2.5 rounded-xl font-bold text-sm shadow transition-all ${
                           justAssigned === order.id
                             ? 'bg-emerald-500 text-white'
-                            : 'bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white hover:from-amber-400 hover:to-red-400'
+                            : hasActiveAssignedOrder
+                            ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
+                            : 'bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white hover:from-amber-400 hover:to-red-400 active:scale-95'
                         }`}
                       >
                         {justAssigned === order.id ? (
                           <><CheckCircle2 className="w-4 h-4" /><span>Assigned!</span></>
+                        ) : hasActiveAssignedOrder ? (
+                          <><Truck className="w-4 h-4" /><span>1 Order Limit</span></>
                         ) : (
                           <><Truck className="w-4 h-4" /><span>Assign to Me</span></>
                         )}

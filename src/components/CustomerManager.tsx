@@ -186,7 +186,7 @@ const CustomerManager: React.FC<CustomerManagerProps> = ({ onBack, onOpenSlideMe
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
             <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Total Unique Customers</span>
             <p className="text-2xl sm:text-3xl font-black text-white mt-1">{totalCustomers}</p>
-            <p className="text-xs text-zinc-500 mt-1">Mga nakapag-order sa Afoodable Bites</p>
+            <p className="text-xs text-zinc-500 mt-1">Customers who ordered from Afoodable Bites</p>
           </div>
 
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
@@ -356,7 +356,7 @@ const CustomerManager: React.FC<CustomerManagerProps> = ({ onBack, onOpenSlideMe
 
           {filteredCustomers.length === 0 && (
             <div className="py-16 text-center text-zinc-500 text-sm">
-              Walang customer na tumutugma sa search query.
+              No customers match your search query.
             </div>
           )}
         </div>

@@ -258,7 +258,7 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack, onOpenSlideMenu }
                 </span>
               </div>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Direktang pumapasok ang lahat ng order ng customer sa Admin Dashboard na may kasamang sound notification / ringing bell.
+                All customer orders appear directly in the Admin Dashboard with sound notifications and a ringing bell.
               </p>
             </div>
           </div>

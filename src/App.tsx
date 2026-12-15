@@ -11,10 +11,13 @@ import AdminDashboard from './components/AdminDashboard';
 import DeliveryRiderPage from './components/DeliveryRiderPage';
 import WelcomePage from './components/WelcomePage';
 import { useMenu } from './hooks/useMenu';
+import { useSiteSettings } from './hooks/useSiteSettings';
+import { Clock } from 'lucide-react';
 
 function MainApp() {
   const cart = useCart();
   const { menuItems } = useMenu();
+  const { siteSettings } = useSiteSettings();
   // Starts on pure 'welcome' page first (no header, no footer)
   const [currentView, setCurrentView] = useState<'welcome' | 'menu' | 'cart' | 'checkout'>('welcome');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -111,6 +114,17 @@ function MainApp() {
             }}
           />
         </div>
+      )}
+
+      {/* Mobile Footer with Store Hours */}
+      {siteSettings.store_hours && (
+        <footer className="md:hidden bg-zinc-950 border-t border-zinc-800 px-4 py-3 text-center text-xs text-zinc-300">
+          <div className="inline-flex items-center justify-center space-x-1.5">
+            <Clock className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+            <span className="font-semibold text-white">Store Hours:</span>
+            <span>{siteSettings.store_hours}</span>
+          </div>
+        </footer>
       )}
     </div>
   );

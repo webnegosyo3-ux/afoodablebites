@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { ShoppingCart, UtensilsCrossed, Search, X } from 'lucide-react';
+import { ShoppingCart, UtensilsCrossed, Search, X, Clock } from 'lucide-react';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 
 interface HeaderProps {
@@ -57,8 +57,8 @@ const Header: React.FC<HeaderProps> = ({
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             
-            {/* Left: Logo */}
-            <div className="flex items-center justify-start z-10 flex-shrink-0">
+            {/* Left: Logo + Store Hours */}
+            <div className="flex items-center justify-start z-10 flex-shrink-0 space-x-3">
               <button 
                 type="button"
                 onClick={onHomeClick}
@@ -75,6 +75,13 @@ const Header: React.FC<HeaderProps> = ({
                   Afoodable Bites
                 </span>
               </button>
+
+              {siteSettings.store_hours && (
+                <div className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
+                  <Clock className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                  <span className="font-medium truncate max-w-[200px]">{siteSettings.store_hours}</span>
+                </div>
+              )}
             </div>
 
             {/* Centre: Search bar (menu view, expanded) */}

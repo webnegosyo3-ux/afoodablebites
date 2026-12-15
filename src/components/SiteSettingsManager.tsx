@@ -16,6 +16,7 @@ const SiteSettingsManager: React.FC = () => {
   const [formData, setFormData] = useState({
     site_name: '',
     site_description: '',
+    store_hours: '',
     currency: '',
     currency_code: ''
   });
@@ -27,6 +28,7 @@ const SiteSettingsManager: React.FC = () => {
       setFormData({
         site_name: siteSettings.site_name,
         site_description: siteSettings.site_description,
+        store_hours: siteSettings.store_hours,
         currency: siteSettings.currency,
         currency_code: siteSettings.currency_code
       });
@@ -65,6 +67,7 @@ const SiteSettingsManager: React.FC = () => {
       await updateSiteSettings({
         site_name: formData.site_name,
         site_description: formData.site_description,
+        store_hours: formData.store_hours,
         currency: formData.currency,
         currency_code: formData.currency_code,
         site_logo: logoUrl
@@ -85,6 +88,7 @@ const SiteSettingsManager: React.FC = () => {
       setFormData({
         site_name: siteSettings.site_name,
         site_description: siteSettings.site_description,
+        store_hours: siteSettings.store_hours,
         currency: siteSettings.currency,
         currency_code: siteSettings.currency_code
       });
@@ -201,6 +205,16 @@ const SiteSettingsManager: React.FC = () => {
           )}
         </div>
 
+        {/* Store Hours */}
+        <div>
+          <label className={labelCls}>Store Hours</label>
+          {isEditing ? (
+            <input type="text" name="store_hours" value={formData.store_hours} onChange={handleInputChange} className={inputCls} placeholder="7:00 AM - 12:00 AM Daily" />
+          ) : (
+            <p className="text-zinc-300 text-sm font-medium">{siteSettings?.store_hours}</p>
+          )}
+        </div>
+
         {/* Currency */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
@@ -228,8 +242,8 @@ const SiteSettingsManager: React.FC = () => {
             <h3 className="text-base font-bold text-white">Website QR Code</h3>
           </div>
           <p className="text-xs text-zinc-400">
-            I-print o i-display ang QR code na ito sa inyong tindahan. 
-            I-scan ng customers para maabot ang online ordering page.
+            Print or display this QR code in your store.
+            Customers can scan it to open your online ordering page.
           </p>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">

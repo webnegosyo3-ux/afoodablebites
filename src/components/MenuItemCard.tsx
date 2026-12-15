@@ -126,9 +126,9 @@ const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({
     <>
       <div className={`bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group border border-zinc-200 flex flex-col justify-between ${!item.available ? 'opacity-60' : ''}`}>
         <div>
-          {/* Image Container with Badges */}
-          <div className="relative h-48 sm:h-52 bg-zinc-100 overflow-hidden">
-            {item.image ? (
+          {/* Image Container (shown only when item has an uploaded/configured image) */}
+          {item.image && (
+            <div className="relative h-48 sm:h-52 bg-zinc-100 overflow-hidden">
               <img
                 src={item.image}
                 alt={item.name}
@@ -136,39 +136,56 @@ const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({
                 loading="lazy"
                 decoding="async"
                 onError={(e) => {
-                  e.currentTarget.src = '/images/afodable-bites-logo.jpg';
+                  e.currentTarget.style.display = 'none';
                 }}
               />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-amber-50">
-                <span className="text-5xl">🍲</span>
-              </div>
-            )}
 
-            {/* Badges */}
-            <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-              {item.isOnDiscount && item.discountPrice && (
-                <div className="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full shadow-md animate-pulse">
-                  🔥 SALE
-                </div>
-              )}
-              {item.popular && (
-                <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center space-x-1">
-                  <Sparkles className="w-3 h-3" />
-                  <span>BEST SELLER</span>
+              {/* Badges on image */}
+              <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+                {item.isOnDiscount && item.discountPrice && (
+                  <div className="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full shadow-md animate-pulse">
+                    🔥 SALE
+                  </div>
+                )}
+                {item.popular && (
+                  <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center space-x-1">
+                    <Sparkles className="w-3 h-3" />
+                    <span>BEST SELLER</span>
+                  </div>
+                )}
+              </div>
+
+              {!item.available && (
+                <div className="absolute top-3 right-3 bg-zinc-900/90 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+                  UNAVAILABLE
                 </div>
               )}
             </div>
-
-            {!item.available && (
-              <div className="absolute top-3 right-3 bg-zinc-900/90 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
-                UNAVAILABLE
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Details Content */}
           <div className="p-4 sm:p-5">
+            {!item.image && ((item.isOnDiscount && item.discountPrice) || item.popular || !item.available) ? (
+              <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                {item.isOnDiscount && item.discountPrice && (
+                  <div className="bg-red-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm animate-pulse">
+                    🔥 SALE
+                  </div>
+                )}
+                {item.popular && (
+                  <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm flex items-center space-x-1">
+                    <Sparkles className="w-3 h-3" />
+                    <span>BEST SELLER</span>
+                  </div>
+                )}
+                {!item.available && (
+                  <div className="bg-zinc-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow-sm ml-auto">
+                    UNAVAILABLE
+                  </div>
+                )}
+              </div>
+            ) : null}
+
             <h3 className="font-black text-lg sm:text-xl text-zinc-900 mb-1.5 leading-snug group-hover:text-amber-600 transition-colors">
               {item.name}
             </h3>
@@ -176,7 +193,6 @@ const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({
             <p className="text-xs sm:text-sm text-zinc-600 line-clamp-2 mb-3">
               {item.description}
             </p>
-
           </div>
         </div>
 
