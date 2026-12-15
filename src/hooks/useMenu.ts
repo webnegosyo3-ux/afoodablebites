@@ -204,14 +204,25 @@ export const useMenu = () => {
       const local = loadLocal() ?? [];
       const localMap = new Map(local.map(i => [i.id, i]));
 
-      // Prefer remote image from Supabase when present; fall back to local image only if remote is empty
+      // Prefer real uploaded images (Supabase Storage / data URLs) over seeded Unsplash placeholders
       const merged = formatted.map(remoteItem => {
         const localItem = localMap.get(remoteItem.id);
-        if (!localItem) return remoteItem;
-        const localImg  = localItem.image;
+        const localImg  = localItem?.image;
         const remoteImg = remoteItem.image;
+        const isRemoteUnsplash = Boolean(remoteImg && remoteImg.includes('images.unsplash.com'));
+
+        if (isRemoteUnsplash) {
+          // Never show seeded Unsplash stock photos if we have a real local image, otherwise clear it
+          if (localImg && !localImg.includes('images.unsplash.com')) {
+            return { ...remoteItem, image: localImg };
+          }
+          return { ...remoteItem, image: undefined };
+        }
+
         if (remoteImg) return remoteItem;
-        return localImg ? { ...remoteItem, image: localImg } : remoteItem;
+        return localImg && !localImg.includes('images.unsplash.com')
+          ? { ...remoteItem, image: localImg }
+          : remoteItem;
       });
 
       // Keep local-only items (not yet synced to Supabase)

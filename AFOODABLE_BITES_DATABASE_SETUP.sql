@@ -232,36 +232,36 @@ ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, icon = EXCLUDED.icon, sort_
 
 -- Sizzling & Rice Meals
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('sizzling-pork-sisig', 'Sizzling Pork Sisig', 'Crispy and savory minced pork seasoned with onions, chili, calamansi, and topped with fresh egg on a smoking hot plate.', 139.00, 'sizzling-meals', true, true, 'https://images.unsplash.com/photo-1544025162-d76694265947?w=700&auto=format&fit=crop&q=80'),
-  ('garlic-pepper-steak', 'Garlic Pepper Steak', 'Juicy and tender beef patties draped in aromatic toasted garlic and black pepper sauce, served with steaming rice.', 149.00, 'sizzling-meals', true, true, 'https://images.unsplash.com/photo-1558030006-450675393462?w=700&auto=format&fit=crop&q=80'),
-  ('siomai-rice', 'Siomai Rice', '4 pcs succulent steamed pork & shrimp siomai paired with fragrant garlic rice, chili garlic sauce, and calamansi.', 75.00, 'sizzling-meals', true, true, 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=700&auto=format&fit=crop&q=80'),
-  ('burger-steak-mushroom', 'Burger Steak w/ Mushroom Sauce', 'Flame-grilled thick beef patty smothered in rich, creamy mushroom gravy and sliced mushrooms with rice.', 129.00, 'sizzling-meals', true, true, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&auto=format&fit=crop&q=80'),
-  ('pork-stir-fry', 'Pork Stir-Fry', 'Tender pork strips quick-wok tossed with crisp seasonal vegetables in a savory sweet-soy glaze.', 139.00, 'sizzling-meals', false, true, 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=700&auto=format&fit=crop&q=80'),
-  ('chicken-fillet-creamy-white', 'Chicken Fillet w/ Creamy White Sauce', 'Golden crispy chicken breast fillet smothered in velvety rich creamy garlic white sauce.', 135.00, 'sizzling-meals', true, true, 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=700&auto=format&fit=crop&q=80'),
-  ('sizzling-pork-gravy', 'Sizzling Pork with Gravy', 'Sizzling breaded pork chop served sizzling hot with our chef special savory brown gravy.', 139.00, 'sizzling-meals', false, true, 'https://images.unsplash.com/photo-1432139555190-58524dae6a55?w=700&auto=format&fit=crop&q=80');
+  ('sizzling-pork-sisig', 'Sizzling Pork Sisig', 'Crispy and savory minced pork seasoned with onions, chili, calamansi, and topped with fresh egg on a smoking hot plate.', 139.00, 'sizzling-meals', true, true, NULL),
+  ('garlic-pepper-steak', 'Garlic Pepper Steak', 'Juicy and tender beef patties draped in aromatic toasted garlic and black pepper sauce, served with steaming rice.', 149.00, 'sizzling-meals', true, true, NULL),
+  ('siomai-rice', 'Siomai Rice', '4 pcs succulent steamed pork & shrimp siomai paired with fragrant garlic rice, chili garlic sauce, and calamansi.', 75.00, 'sizzling-meals', true, true, NULL),
+  ('burger-steak-mushroom', 'Burger Steak w/ Mushroom Sauce', 'Flame-grilled thick beef patty smothered in rich, creamy mushroom gravy and sliced mushrooms with rice.', 129.00, 'sizzling-meals', true, true, NULL),
+  ('pork-stir-fry', 'Pork Stir-Fry', 'Tender pork strips quick-wok tossed with crisp seasonal vegetables in a savory sweet-soy glaze.', 139.00, 'sizzling-meals', false, true, NULL),
+  ('chicken-fillet-creamy-white', 'Chicken Fillet w/ Creamy White Sauce', 'Golden crispy chicken breast fillet smothered in velvety rich creamy garlic white sauce.', 135.00, 'sizzling-meals', true, true, NULL),
+  ('sizzling-pork-gravy', 'Sizzling Pork with Gravy', 'Sizzling breaded pork chop served sizzling hot with our chef special savory brown gravy.', 139.00, 'sizzling-meals', false, true, NULL);
 
 -- Filipino Soups
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('chicken-tinola', 'Chicken Tinola', 'Heartwarming home-style ginger chicken soup simmered with green papaya, chayote, and aromatic chili leaves.', 129.00, 'filipino-soups', true, true, 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=700&auto=format&fit=crop&q=80'),
-  ('sinigang-na-bangus', 'Sinigang na Bangus', 'Classic tangy sour tamarind soup featuring fresh Dagupan milkfish belly, kangkong, radish, and tomatoes.', 149.00, 'filipino-soups', true, true, 'https://images.unsplash.com/photo-1559847844-5315695dadae?w=700&auto=format&fit=crop&q=80');
+  ('chicken-tinola', 'Chicken Tinola', 'Heartwarming home-style ginger chicken soup simmered with green papaya, chayote, and aromatic chili leaves.', 129.00, 'filipino-soups', true, true, NULL),
+  ('sinigang-na-bangus', 'Sinigang na Bangus', 'Classic tangy sour tamarind soup featuring fresh Dagupan milkfish belly, kangkong, radish, and tomatoes.', 149.00, 'filipino-soups', true, true, NULL);
 
 -- Standalone Add-ons
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('item-plain-rice', 'Plain Rice', 'Extra cup of fragrant steamed white jasmine rice.', 20.00, 'add-ons', false, true, 'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=700&auto=format&fit=crop&q=80'),
-  ('item-fried-rice', 'Garlic Fried Rice', 'Fragrant toasted garlic sinangag rice cooked in savory oil.', 25.00, 'add-ons', true, true, 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=700&auto=format&fit=crop&q=80'),
-  ('item-egg', 'Fried Egg', 'Fresh sunny-side up fried egg with a rich golden yolk.', 15.00, 'add-ons', false, true, 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=700&auto=format&fit=crop&q=80'),
-  ('item-mushroom-soup', 'Mushroom Soup', 'Warm, creamy mushroom soup with savory herbs.', 35.00, 'add-ons', false, true, 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=700&auto=format&fit=crop&q=80');
+  ('item-plain-rice', 'Plain Rice', 'Extra cup of fragrant steamed white jasmine rice.', 20.00, 'add-ons', false, true, NULL),
+  ('item-fried-rice', 'Garlic Fried Rice', 'Fragrant toasted garlic sinangag rice cooked in savory oil.', 25.00, 'add-ons', true, true, NULL),
+  ('item-egg', 'Fried Egg', 'Fresh sunny-side up fried egg with a rich golden yolk.', 15.00, 'add-ons', false, true, NULL),
+  ('item-mushroom-soup', 'Mushroom Soup', 'Warm, creamy mushroom soup with savory herbs.', 35.00, 'add-ons', false, true, NULL);
 
 -- Cold Drinks
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('drink-icetea', 'House Blend Iced Tea', 'Crisp, sweet, and chilled iced tea infused with fresh calamansi & lemon.', 30.00, 'drinks', true, true, 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700&auto=format&fit=crop&q=80'),
-  ('drink-lemonade', 'Fresh Lemonade', 'Zesty and naturally refreshing freshly squeezed cold lemonade.', 35.00, 'drinks', true, true, 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=700&auto=format&fit=crop&q=80'),
-  ('drink-coke', 'Coca-Cola (Regular)', 'Ice-cold classic Coca-Cola can (330ml).', 35.00, 'drinks', false, true, 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=700&auto=format&fit=crop&q=80'),
-  ('drink-sprite', 'Sprite', 'Crisp lemon-lime refreshment in a chilled can (330ml).', 35.00, 'drinks', false, true, 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=700&auto=format&fit=crop&q=80'),
-  ('drink-royal', 'Royal Tru-Orange', 'Sweet and bubbly orange soda in a chilled can (330ml).', 35.00, 'drinks', false, true, 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=700&auto=format&fit=crop&q=80'),
-  ('drink-coke-zero', 'Coca-Cola Zero Sugar', 'Guilt-free classic cola taste with zero calories (330ml).', 40.00, 'drinks', false, true, 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=700&auto=format&fit=crop&q=80'),
-  ('drink-sprite-zero', 'Sprite Zero Sugar', 'Refreshing crisp lemon-lime taste with zero sugar (330ml).', 40.00, 'drinks', false, true, 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=700&auto=format&fit=crop&q=80'),
-  ('drink-royal-zero', 'Royal Zero Sugar', 'Refreshing fruit orange burst with zero added sugar (330ml).', 40.00, 'drinks', false, true, 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=700&auto=format&fit=crop&q=80');
+  ('drink-icetea', 'House Blend Iced Tea', 'Crisp, sweet, and chilled iced tea infused with fresh calamansi & lemon.', 30.00, 'drinks', true, true, NULL),
+  ('drink-lemonade', 'Fresh Lemonade', 'Zesty and naturally refreshing freshly squeezed cold lemonade.', 35.00, 'drinks', true, true, NULL),
+  ('drink-coke', 'Coca-Cola (Regular)', 'Ice-cold classic Coca-Cola can (330ml).', 35.00, 'drinks', false, true, NULL),
+  ('drink-sprite', 'Sprite', 'Crisp lemon-lime refreshment in a chilled can (330ml).', 35.00, 'drinks', false, true, NULL),
+  ('drink-royal', 'Royal Tru-Orange', 'Sweet and bubbly orange soda in a chilled can (330ml).', 35.00, 'drinks', false, true, NULL),
+  ('drink-coke-zero', 'Coca-Cola Zero Sugar', 'Guilt-free classic cola taste with zero calories (330ml).', 40.00, 'drinks', false, true, NULL),
+  ('drink-sprite-zero', 'Sprite Zero Sugar', 'Refreshing crisp lemon-lime taste with zero sugar (330ml).', 40.00, 'drinks', false, true, NULL),
+  ('drink-royal-zero', 'Royal Zero Sugar', 'Refreshing fruit orange burst with zero added sugar (330ml).', 40.00, 'drinks', false, true, NULL);
 
 -- ------------------------------------------------------------------------------
 -- 10. INSERT REUSABLE ADD-ONS FOR ALL SIZZLING & SOUP MEALS
