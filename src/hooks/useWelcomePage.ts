@@ -57,6 +57,7 @@ export const DEFAULT_WELCOME_CONFIG: WelcomePageConfig = {
 };
 
 const LOCAL_STORAGE_KEY = 'afoodable_welcome_config_v1';
+const WELCOME_UPDATE_EVENT = 'afoodable_welcome_config_updated';
 
 export const useWelcomePage = () => {
   const [config, setConfig] = useState<WelcomePageConfig>(() => {
@@ -84,11 +85,20 @@ export const useWelcomePage = () => {
 
   // Sync to database if Supabase is active
   const persistConfig = useCallback(async (newConfig: WelcomePageConfig) => {
+    setConfig(newConfig);
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newConfig));
-      setConfig(newConfig);
+    } catch (storageErr) {
+      console.warn('localStorage save warning for welcome_page_config:', storageErr);
+    }
 
-      if (isSupabaseConfigured) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(WELCOME_UPDATE_EVENT, { detail: newConfig }));
+    }
+
+    if (isSupabaseConfigured) {
+      try {
+        setError(null);
         const payload = {
           id: 'welcome_page_config',
           value: JSON.stringify(newConfig),
@@ -97,18 +107,19 @@ export const useWelcomePage = () => {
           updated_at: new Date().toISOString()
         };
 
-        const { error } = await supabase
+        const { error: upsertErr } = await supabase
           .from('site_settings')
           .upsert(payload, { onConflict: 'id' });
 
-        if (error) {
-          console.warn('Supabase upsert warning for welcome_page_config:', error);
+        if (upsertErr) {
+          console.warn('Supabase upsert warning for welcome_page_config:', upsertErr);
+          setError(upsertErr.message);
         }
+      } catch (err) {
+        console.error('Error saving welcome config:', err);
+        setError(err instanceof Error ? err.message : 'Failed to save welcome page config');
+        throw err;
       }
-    } catch (err) {
-      console.error('Error saving welcome config:', err);
-      setError(err instanceof Error ? err.message : 'Failed to save welcome page config');
-      throw err;
     }
   }, []);
 
@@ -136,7 +147,9 @@ export const useWelcomePage = () => {
             ...parsed
           };
           setConfig(merged);
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+          } catch {}
         }
       }
     } catch (err) {
@@ -148,6 +161,31 @@ export const useWelcomePage = () => {
 
   useEffect(() => {
     fetchFromSupabase();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === LOCAL_STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && Array.isArray(parsed.slides)) {
+            setConfig({ ...DEFAULT_WELCOME_CONFIG, ...parsed });
+          }
+        } catch {}
+      }
+    };
+
+    const handleCustomUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<WelcomePageConfig>).detail;
+      if (detail && Array.isArray(detail.slides)) {
+        setConfig({ ...DEFAULT_WELCOME_CONFIG, ...detail });
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener(WELCOME_UPDATE_EVENT, handleCustomUpdate);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener(WELCOME_UPDATE_EVENT, handleCustomUpdate);
+    };
   }, [fetchFromSupabase]);
 
   const updateConfig = async (newConfig: Partial<WelcomePageConfig>) => {

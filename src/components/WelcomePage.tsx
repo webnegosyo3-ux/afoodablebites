@@ -117,7 +117,7 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onOrderNow }) => {
 
           {/* Promo Visual Image */}
           <div 
-            key={`promo-img-${slide.id}`} 
+            key={`promo-img-${slide.id}-${slide.image}`} 
             className="md:col-span-7 w-full flex flex-col justify-center items-center gap-4 sm:gap-5 animate-scale-in order-1 md:order-2"
           >
             <div className="relative w-full max-w-xl md:max-w-none h-64 sm:h-80 md:h-[420px] lg:h-[480px] xl:h-[520px] rounded-3xl overflow-hidden shadow-2xl bg-zinc-900 group border border-white/5">
