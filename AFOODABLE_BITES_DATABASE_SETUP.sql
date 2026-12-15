@@ -233,23 +233,23 @@ ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, icon = EXCLUDED.icon, sort_
 -- Sizzling & Rice Meals
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
   ('sizzling-pork-sisig', 'Sizzling Pork Sisig', 'Crispy and savory minced pork seasoned with onions, chili, calamansi, and topped with fresh egg on a smoking hot plate.', 139.00, 'sizzling-meals', true, true, NULL),
-  ('garlic-pepper-steak', 'Garlic Pepper Steak', 'Juicy and tender beef patties draped in aromatic toasted garlic and black pepper sauce, served with steaming rice.', 149.00, 'sizzling-meals', true, true, NULL),
-  ('siomai-rice', 'Siomai Rice', '4 pcs succulent steamed pork & shrimp siomai paired with fragrant garlic rice, chili garlic sauce, and calamansi.', 75.00, 'sizzling-meals', true, true, NULL),
-  ('burger-steak-mushroom', 'Burger Steak w/ Mushroom Sauce', 'Flame-grilled thick beef patty smothered in rich, creamy mushroom gravy and sliced mushrooms with rice.', 129.00, 'sizzling-meals', true, true, NULL),
-  ('pork-stir-fry', 'Pork Stir-Fry', 'Tender pork strips quick-wok tossed with crisp seasonal vegetables in a savory sweet-soy glaze.', 139.00, 'sizzling-meals', false, true, NULL),
-  ('chicken-fillet-creamy-white', 'Chicken Fillet w/ Creamy White Sauce', 'Golden crispy chicken breast fillet smothered in velvety rich creamy garlic white sauce.', 135.00, 'sizzling-meals', true, true, NULL),
-  ('sizzling-pork-gravy', 'Sizzling Pork with Gravy', 'Sizzling breaded pork chop served sizzling hot with our chef special savory brown gravy.', 139.00, 'sizzling-meals', false, true, NULL);
+  ('garlic-pepper-steak', 'Garlic Pepper Steak', 'Juicy and tender beef patties draped in aromatic toasted garlic and black pepper sauce, served with steaming rice.', 149.00, 'sizzling-meals', true, true, '/images/menu/garlic-pepper-steak.png'),
+  ('siomai-rice', 'Siomai Rice', '4 pcs succulent steamed pork & shrimp siomai paired with fragrant garlic rice, chili garlic sauce, and calamansi.', 75.00, 'sizzling-meals', true, true, '/images/menu/siomai-rice.png'),
+  ('burger-steak-mushroom', 'Burger Steak w/ Mushroom Sauce', 'Flame-grilled thick beef patty smothered in rich, creamy mushroom gravy and sliced mushrooms with rice.', 129.00, 'sizzling-meals', true, true, '/images/menu/burger-steak-mushroom.png'),
+  ('pork-stir-fry', 'Pork Stir-Fry', 'Tender pork strips quick-wok tossed with crisp seasonal vegetables in a savory sweet-soy glaze.', 139.00, 'sizzling-meals', false, true, '/images/menu/pork-stir-fry.png'),
+  ('chicken-fillet-creamy-white', 'Chicken Fillet w/ Creamy White Sauce', 'Golden crispy chicken breast fillet smothered in velvety rich creamy garlic white sauce.', 135.00, 'sizzling-meals', true, true, '/images/menu/chicken-fillet-creamy-white.png'),
+  ('sizzling-pork-gravy', 'Sizzling Pork with Gravy', 'Sizzling breaded pork chop served sizzling hot with our chef special savory brown gravy.', 139.00, 'sizzling-meals', false, true, '/images/menu/sizzling-pork-gravy.png');
 
 -- Filipino Soups
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('chicken-tinola', 'Chicken Tinola', 'Heartwarming home-style ginger chicken soup simmered with green papaya, chayote, and aromatic chili leaves.', 129.00, 'filipino-soups', true, true, NULL),
-  ('sinigang-na-bangus', 'Sinigang na Bangus', 'Classic tangy sour tamarind soup featuring fresh Dagupan milkfish belly, kangkong, radish, and tomatoes.', 149.00, 'filipino-soups', true, true, NULL);
+  ('chicken-tinola', 'Chicken Tinola', 'Heartwarming home-style ginger chicken soup simmered with green papaya, chayote, and aromatic chili leaves.', 129.00, 'filipino-soups', true, true, '/images/menu/chicken-tinola.png'),
+  ('sinigang-na-bangus', 'Sinigang na Bangus', 'Classic tangy sour tamarind soup featuring fresh Dagupan milkfish belly, kangkong, radish, and tomatoes.', 149.00, 'filipino-soups', true, true, '/images/menu/sinigang-na-bangus.png');
 
 -- Standalone Add-ons
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('item-plain-rice', 'Plain Rice', 'Extra cup of fragrant steamed white jasmine rice.', 20.00, 'add-ons', false, true, NULL),
-  ('item-fried-rice', 'Garlic Fried Rice', 'Fragrant toasted garlic sinangag rice cooked in savory oil.', 25.00, 'add-ons', true, true, NULL),
-  ('item-egg', 'Fried Egg', 'Fresh sunny-side up fried egg with a rich golden yolk.', 15.00, 'add-ons', false, true, NULL),
+  ('item-plain-rice', 'Plain Rice', 'Extra cup of fragrant steamed white jasmine rice.', 20.00, 'add-ons', false, true, '/images/menu/item-plain-rice.png'),
+  ('item-fried-rice', 'Garlic Fried Rice', 'Fragrant toasted garlic sinangag rice cooked in savory oil.', 25.00, 'add-ons', true, true, '/images/menu/item-fried-rice.png'),
+  ('item-egg', 'Fried Egg', 'Fresh sunny-side up fried egg with a rich golden yolk.', 15.00, 'add-ons', false, true, '/images/menu/item-egg.png'),
   ('item-mushroom-soup', 'Mushroom Soup', 'Warm, creamy mushroom soup with savory herbs.', 35.00, 'add-ons', false, true, NULL);
 
 -- Cold Drinks
