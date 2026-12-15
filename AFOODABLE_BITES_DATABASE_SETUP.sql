@@ -232,30 +232,30 @@ ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, icon = EXCLUDED.icon, sort_
 
 -- Sizzling & Rice Meals
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('sizzling-pork-sisig', 'Sizzling Pork Sisig', 'Crispy and savory minced pork seasoned with onions, chili, calamansi, and topped with fresh egg on a smoking hot plate.', 139.00, 'sizzling-meals', true, true, NULL),
-  ('garlic-pepper-steak', 'Garlic Pepper Steak', 'Juicy and tender beef patties draped in aromatic toasted garlic and black pepper sauce, served with steaming rice.', 149.00, 'sizzling-meals', true, true, '/images/menu/garlic-pepper-steak.png'),
-  ('siomai-rice', 'Siomai Rice', '4 pcs succulent steamed pork & shrimp siomai paired with fragrant garlic rice, chili garlic sauce, and calamansi.', 75.00, 'sizzling-meals', true, true, '/images/menu/siomai-rice.png'),
-  ('burger-steak-mushroom', 'Burger Steak w/ Mushroom Sauce', 'Flame-grilled thick beef patty smothered in rich, creamy mushroom gravy and sliced mushrooms with rice.', 129.00, 'sizzling-meals', true, true, '/images/menu/burger-steak-mushroom.png'),
-  ('pork-stir-fry', 'Pork Stir-Fry', 'Tender pork strips quick-wok tossed with crisp seasonal vegetables in a savory sweet-soy glaze.', 139.00, 'sizzling-meals', false, true, '/images/menu/pork-stir-fry.png'),
-  ('chicken-fillet-creamy-white', 'Chicken Fillet w/ Creamy White Sauce', 'Golden crispy chicken breast fillet smothered in velvety rich creamy garlic white sauce.', 135.00, 'sizzling-meals', true, true, '/images/menu/chicken-fillet-creamy-white.png'),
-  ('sizzling-pork-gravy', 'Sizzling Pork with Gravy', 'Sizzling breaded pork chop served sizzling hot with our chef special savory brown gravy.', 139.00, 'sizzling-meals', false, true, '/images/menu/sizzling-pork-gravy.png');
+  ('sizzling-pork-sisig', 'Sizzling Pork Sisig', 'Crispy and savory minced pork seasoned with onions, chili, calamansi, and topped with fresh egg on a smoking hot plate.', 65.00, 'sizzling-meals', true, true, NULL),
+  ('garlic-pepper-steak', 'Garlic Pepper Steak', 'Juicy and tender beef patties draped in aromatic toasted garlic and black pepper sauce, served with steaming rice.', 65.00, 'sizzling-meals', true, true, '/images/menu/garlic-pepper-steak.png'),
+  ('siomai-rice', 'Siomai Rice', '4 pcs succulent steamed pork & shrimp siomai paired with fragrant garlic rice, chili garlic sauce, and calamansi.', 50.00, 'sizzling-meals', true, true, '/images/menu/siomai-rice.png'),
+  ('burger-steak-mushroom', 'Burger Steak w/ Mushroom Sauce', 'Flame-grilled thick beef patty smothered in rich, creamy mushroom gravy and sliced mushrooms with rice.', 65.00, 'sizzling-meals', true, true, '/images/menu/burger-steak-mushroom.png'),
+  ('pork-stir-fry', 'Pork Stir-Fry', 'Tender pork strips quick-wok tossed with crisp seasonal vegetables in a savory sweet-soy glaze.', 65.00, 'sizzling-meals', false, true, '/images/menu/pork-stir-fry.png'),
+  ('chicken-fillet-creamy-white', 'Chicken Fillet w/ Creamy White Sauce', 'Golden crispy chicken breast fillet smothered in velvety rich creamy garlic white sauce.', 65.00, 'sizzling-meals', true, true, '/images/menu/chicken-fillet-creamy-white.png'),
+  ('sizzling-pork-gravy', 'Sizzling Porkchop with Gravy', 'Sizzling breaded pork chop served sizzling hot with our chef special savory brown gravy.', 65.00, 'sizzling-meals', false, true, '/images/menu/sizzling-pork-gravy.png');
 
 -- Filipino Soups
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('chicken-tinola', 'Chicken Tinola', 'Heartwarming home-style ginger chicken soup simmered with green papaya, chayote, and aromatic chili leaves.', 129.00, 'filipino-soups', true, true, '/images/menu/chicken-tinola.png'),
-  ('sinigang-na-bangus', 'Sinigang na Bangus', 'Classic tangy sour tamarind soup featuring fresh Dagupan milkfish belly, kangkong, radish, and tomatoes.', 149.00, 'filipino-soups', true, true, '/images/menu/sinigang-na-bangus.png');
+  ('chicken-tinola', 'Chicken Tinola', 'Heartwarming home-style ginger chicken soup simmered with green papaya, chayote, and aromatic chili leaves.', 65.00, 'filipino-soups', true, true, '/images/menu/chicken-tinola.png'),
+  ('sinigang-na-bangus', 'tinola na Bangus', 'Classic tangy sour tamarind soup featuring fresh Dagupan milkfish belly, kangkong, radish, and tomatoes.', 65.00, 'filipino-soups', true, true, '/images/menu/sinigang-na-bangus.png');
 
 -- Standalone Add-ons
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
-  ('item-plain-rice', 'Plain Rice', 'Extra cup of fragrant steamed white jasmine rice.', 20.00, 'add-ons', false, true, '/images/menu/item-plain-rice.png'),
-  ('item-fried-rice', 'Garlic Fried Rice', 'Fragrant toasted garlic sinangag rice cooked in savory oil.', 25.00, 'add-ons', true, true, '/images/menu/item-fried-rice.png'),
-  ('item-egg', 'Fried Egg', 'Fresh sunny-side up fried egg with a rich golden yolk.', 15.00, 'add-ons', false, true, '/images/menu/item-egg.png'),
+  ('item-plain-rice', 'Plain Rice', 'Extra cup of fragrant steamed white jasmine rice.', 15.00, 'add-ons', false, true, '/images/menu/item-plain-rice.png'),
+  ('item-fried-rice', 'Garlic Fried Rice', 'Fragrant toasted garlic sinangag rice cooked in savory oil.', 35.00, 'add-ons', true, true, '/images/menu/item-fried-rice.png'),
+  ('item-egg', 'Sunny-side up egg', 'Fresh sunny-side up fried egg with a rich golden yolk.', 15.00, 'add-ons', false, true, '/images/menu/item-egg.png'),
   ('item-mushroom-soup', 'Mushroom Soup', 'Warm, creamy mushroom soup with savory herbs.', 35.00, 'add-ons', false, true, NULL);
 
 -- Cold Drinks
 INSERT INTO menu_items (id, name, description, base_price, category, popular, available, image_url) VALUES
   ('drink-icetea', 'House Blend Iced Tea', 'Crisp, sweet, and chilled iced tea infused with fresh calamansi & lemon.', 30.00, 'drinks', true, true, NULL),
-  ('drink-lemonade', 'Fresh Lemonade', 'Zesty and naturally refreshing freshly squeezed cold lemonade.', 35.00, 'drinks', true, true, NULL),
+  ('drink-lemonade', 'Lemonade', 'Zesty and naturally refreshing freshly squeezed cold lemonade.', 25.00, 'drinks', false, true, NULL),
   ('drink-coke', 'Coca-Cola (Regular)', 'Ice-cold classic Coca-Cola can (330ml).', 35.00, 'drinks', false, true, NULL),
   ('drink-sprite', 'Sprite', 'Crisp lemon-lime refreshment in a chilled can (330ml).', 35.00, 'drinks', false, true, NULL),
   ('drink-royal', 'Royal Tru-Orange', 'Sweet and bubbly orange soda in a chilled can (330ml).', 35.00, 'drinks', false, true, NULL),
