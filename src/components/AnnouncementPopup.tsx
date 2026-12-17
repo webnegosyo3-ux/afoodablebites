@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
-import { Info, Sparkles, AlertTriangle, CalendarX, X, Check, LucideIcon } from 'lucide-react';
+import React from 'react';
+import { Info, Sparkles, AlertTriangle, CalendarX, Lock, LucideIcon } from 'lucide-react';
 import { useAnnouncement } from '../hooks/useAnnouncement';
 import { AnnouncementTone } from '../types';
-
-const SEEN_KEY = 'afoodable_announcement_seen';
 
 /** Shared tone visuals — reused by the admin manager's live preview. */
 export const ANNOUNCEMENT_TONES: Record<
@@ -45,33 +43,19 @@ export const ANNOUNCEMENT_TONES: Record<
 };
 
 /**
- * Site-wide notice popup shown to customers when the owner enables an
- * announcement in the admin dashboard. Appears once per browser session and
- * re-appears automatically whenever the announcement content is updated.
+ * Blocking site-wide notice shown to customers whenever the owner turns an
+ * announcement ON in the admin dashboard. The popup is intentionally NOT
+ * dismissible — it covers the whole storefront so no order can be placed while
+ * it is active. Turning the announcement OFF in the admin restores ordering.
  */
 const AnnouncementPopup: React.FC = () => {
   const { announcement } = useAnnouncement();
-  const [dismissed, setDismissed] = useState(false);
-
-  let alreadySeen = false;
-  try {
-    alreadySeen = !!announcement.updatedAt && sessionStorage.getItem(SEEN_KEY) === announcement.updatedAt;
-  } catch {}
 
   const hasContent = announcement.title.trim().length > 0 || announcement.message.trim().length > 0;
-  const visible = announcement.enabled && hasContent && !dismissed && !alreadySeen;
-
-  if (!visible) return null;
+  if (!announcement.enabled || !hasContent) return null;
 
   const tone = ANNOUNCEMENT_TONES[announcement.tone] || ANNOUNCEMENT_TONES.info;
   const Icon = tone.icon;
-
-  const handleClose = () => {
-    setDismissed(true);
-    try {
-      if (announcement.updatedAt) sessionStorage.setItem(SEEN_KEY, announcement.updatedAt);
-    } catch {}
-  };
 
   const postedDate = announcement.updatedAt
     ? new Date(announcement.updatedAt).toLocaleDateString(undefined, {
@@ -83,30 +67,18 @@ const AnnouncementPopup: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={announcement.title || 'Announcement'}
-      onClick={handleClose}
     >
       <div
         className={`relative w-full max-w-md bg-zinc-900 border ${tone.card} rounded-3xl shadow-2xl overflow-hidden animate-scale-in`}
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Accent glow */}
         <div className={`absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-20 ${
           announcement.tone === 'closed' ? 'bg-red-500' : announcement.tone === 'info' ? 'bg-blue-500' : 'bg-amber-500'
         }`} />
-
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={handleClose}
-          className="absolute top-3 right-3 z-10 p-2 rounded-full bg-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-700 transition"
-          aria-label="Close announcement"
-        >
-          <X className="w-4 h-4" />
-        </button>
 
         <div className="relative p-6 sm:p-7 space-y-4">
           {/* Badge */}
@@ -134,16 +106,15 @@ const AnnouncementPopup: React.FC = () => {
             </p>
           )}
 
-          {/* Footer */}
+          {/* Ordering blocked notice */}
           <div className="pt-1 space-y-2">
-            <button
-              type="button"
-              onClick={handleClose}
-              className={`w-full inline-flex items-center justify-center space-x-2 py-3 px-6 rounded-2xl bg-gradient-to-r ${tone.button} text-white font-bold shadow-lg transition active:scale-[0.98]`}
-            >
-              <Check className="w-4 h-4" />
-              <span>Got it</span>
-            </button>
+            <div className={`w-full inline-flex items-center justify-center space-x-2 py-3 px-6 rounded-2xl bg-gradient-to-r ${tone.button} text-white font-bold shadow-lg`}>
+              <Lock className="w-4 h-4" />
+              <span>Ordering is temporarily paused</span>
+            </div>
+            <p className="text-center text-[11px] text-zinc-400 font-medium">
+              Please check back again soon. Salamat!
+            </p>
             {postedDate && (
               <p className="text-center text-[10px] text-zinc-500 font-medium">Posted: {postedDate}</p>
             )}

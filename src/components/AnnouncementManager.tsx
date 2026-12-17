@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowLeft, Save, Menu, Megaphone, X, Power, Check, AlertTriangle
+  ArrowLeft, Save, Menu, Megaphone, X, Power, Check, AlertTriangle, Lock
 } from 'lucide-react';
 import { useAnnouncement } from '../hooks/useAnnouncement';
 import { ANNOUNCEMENT_TONES } from './AnnouncementPopup';
@@ -53,7 +53,7 @@ const AnnouncementManager: React.FC<AnnouncementManagerProps> = ({ onBack, onOpe
     }
     setError('');
     await saveAnnouncement({ title: title.trim(), message: message.trim(), tone, enabled: nextEnabled });
-    setFeedback(nextEnabled ? 'Popup is now ON — customers will see it.' : 'Popup closed. Customers will no longer see it.');
+    setFeedback(nextEnabled ? 'Popup is now ON — customers cannot order until it is turned off.' : 'Popup closed. Customers can order again.');
     setTimeout(() => setFeedback(''), 2500);
   };
 
@@ -126,10 +126,10 @@ const AnnouncementManager: React.FC<AnnouncementManagerProps> = ({ onBack, onOpe
             <h2 className="text-white font-bold text-base">Site-wide Notice</h2>
           </div>
           <p className="text-zinc-400 text-xs sm:text-sm">
-            Write an update your customers will see as a popup when they open the site — e.g. a
-            <strong className="text-amber-400"> close date</strong> or holiday notice. Use
-            <strong className="text-white"> Turn On</strong> to show it, and
-            <strong className="text-white"> Turn Off</strong> to hide it anytime.
+            Write an update your customers will see as a full-screen popup when they open the site — e.g. a
+            <strong className="text-amber-400"> close date</strong> or holiday notice. While it is
+            <strong className="text-white"> ON</strong>, the popup blocks the storefront so customers
+            <strong className="text-red-400"> cannot place orders</strong> until you turn it off.
           </p>
         </div>
 
@@ -149,8 +149,8 @@ const AnnouncementManager: React.FC<AnnouncementManagerProps> = ({ onBack, onOpe
               </p>
               <p className="text-xs text-zinc-400">
                 {announcement.enabled
-                  ? 'Customers will see this notice when they open the site.'
-                  : 'Customers will not see any notice.'}
+                  ? 'Customers will see this notice and cannot place orders until you turn it off.'
+                  : 'Customers will not see any notice and can order normally.'}
               </p>
             </div>
           </div>
@@ -273,9 +273,11 @@ const AnnouncementManager: React.FC<AnnouncementManagerProps> = ({ onBack, onOpe
                     {message.trim() && (
                       <p className="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">{message}</p>
                     )}
-                    <div className={`w-full text-center py-2.5 rounded-2xl bg-gradient-to-r ${previewTone.button} text-white font-bold text-sm`}>
-                      Got it
+                    <div className={`w-full inline-flex items-center justify-center space-x-1.5 py-2.5 rounded-2xl bg-gradient-to-r ${previewTone.button} text-white font-bold text-sm`}>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Ordering is temporarily paused</span>
                     </div>
+                    <p className="text-center text-[10px] text-zinc-400 font-medium">Please check back again soon. Salamat!</p>
                   </div>
                 </div>
               ) : (
