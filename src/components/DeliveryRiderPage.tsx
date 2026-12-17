@@ -34,17 +34,26 @@ const DeliveryRiderPage: React.FC = () => {
   const [justAssigned, setJustAssigned] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  // Active orders (pending/preparing) for Available & My Deliveries;
-  // Done deliveries (completed) go to the Confirmed tab.
+  // Active DELIVERY orders (pending/preparing) for Available & My Deliveries.
+  // Pickup and dine-in orders never reach the rider portal.
   const activeOrders = useMemo(
-    () => orders.filter(o => o.status === 'pending' || o.status === 'preparing'),
+    () => orders.filter(
+      o => (o.status === 'pending' || o.status === 'preparing') && o.serviceType === 'delivery'
+    ),
     [orders]
   );
 
   // Done deliveries (completed) scoped to the logged-in rider only.
   const completedOrders = useMemo(
-    () => orders.filter(o => o.status === 'completed' && o.riderName === riderName),
+    () => orders.filter(o => o.status === 'completed' && o.riderName === riderName && o.serviceType === 'delivery'),
     [orders, riderName]
+  );
+
+  // Kabuuang delivery fee ng rider mula sa mga natapos na delivery — ito ang
+  // babayaran sa rider sa katapusan ng araw.
+  const totalDeliveryFees = useMemo(
+    () => completedOrders.reduce((sum, o) => sum + getOrderDeliveryFee(o), 0),
+    [completedOrders]
   );
 
   const counts = {
@@ -323,14 +332,23 @@ const DeliveryRiderPage: React.FC = () => {
           </div>
         )}
 
-        {/* Confirmed Section Info Note */}
+        {/* Confirmed Section: total delivery fee to be paid to the rider */}
         {filter === 'confirmed' && (
-          <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl px-4 py-3 text-xs text-zinc-400 flex items-center space-x-2">
-            <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
-            <span>
-              Paalala: Ang mga natapos na delivery (<span className="text-emerald-400 font-semibold">Done Delivery</span>) ay awtomatikong mabubura pagkatapos ng <span className="text-white font-semibold">2 weeks</span>.
-            </span>
-          </div>
+          <>
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider block">Total Delivery Fee</span>
+                <span className="text-xs text-zinc-400">{completedOrders.length} natapos na delivery</span>
+              </div>
+              <span className="text-2xl font-black text-emerald-400 flex-shrink-0">₱{totalDeliveryFees}</span>
+            </div>
+            <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl px-4 py-3 text-xs text-zinc-400 flex items-center space-x-2">
+              <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <span>
+                Paalala: Ang mga natapos na delivery (<span className="text-emerald-400 font-semibold">Done Delivery</span>) ay awtomatikong mabubura pagkatapos ng <span className="text-white font-semibold">2 weeks</span>.
+              </span>
+            </div>
+          </>
         )}
 
         {/* Orders */}
@@ -480,7 +498,9 @@ const DeliveryRiderPage: React.FC = () => {
                           <span className="text-zinc-300">
                             <span className="font-bold text-white">{item.quantity}x</span> {item.name}
                           </span>
-                          <span className="font-bold text-amber-400">₱{item.totalPrice * item.quantity}</span>
+                          {order.status !== 'completed' && (
+                            <span className="font-bold text-amber-400">₱{item.totalPrice * item.quantity}</span>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -489,12 +509,19 @@ const DeliveryRiderPage: React.FC = () => {
                   {/* Total + Assign */}
                   <div className="flex items-center justify-between gap-3 pt-1">
                     <div>
-                      <span className="text-[11px] text-zinc-500 block">Order Total</span>
-                      <span className="text-lg font-black text-amber-400">₱{order.total}</span>
-                      {order.serviceType === 'delivery' && (
-                        <span className="text-[11px] text-zinc-400 block">
-                          Delivery fee: ₱{getOrderDeliveryFee(order)}
-                        </span>
+                      {order.status === 'completed' ? (
+                        <>
+                          <span className="text-[11px] text-zinc-500 block">Delivery Fee</span>
+                          <span className="text-lg font-black text-emerald-400">₱{getOrderDeliveryFee(order)}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-[11px] text-zinc-500 block">Order Total</span>
+                          <span className="text-lg font-black text-amber-400">₱{order.total}</span>
+                          <span className="text-[11px] text-zinc-400 block">
+                            Delivery fee: ₱{getOrderDeliveryFee(order)}
+                          </span>
+                        </>
                       )}
                     </div>
 
