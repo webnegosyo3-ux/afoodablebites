@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Plus, Edit, Trash2, Save, X, ArrowLeft, Coffee, TrendingUp,
   Package, Users, Lock, FolderOpen, CreditCard, Settings, Sparkles, Flame,
-  ShoppingBag, Bell, BellOff, BarChart3, Menu, Truck, Volume2, Printer
+  ShoppingBag, Bell, BellOff, BarChart3, Menu, Truck, Volume2, Printer, Megaphone
 } from 'lucide-react';
 import { MenuItem, Variation, AddOn, AdminOrder } from '../types';
 import { addOnCategories } from '../data/menuData';
@@ -33,6 +33,7 @@ import AnalyticsManager from './AnalyticsManager';
 import CustomerManager from './CustomerManager';
 import UpsellManager from './UpsellManager';
 import RiderManager from './RiderManager';
+import AnnouncementManager from './AnnouncementManager';
 
 // ── Shared Topbar ──────────────────────────────────────────────────────────────
 const AdminTopbar: React.FC<{
@@ -119,7 +120,7 @@ const AdminDashboard: React.FC = () => {
   const { categories } = useCategories();
   const { orders } = useOrders();
   const [currentView, setCurrentView] = useState<
-    'dashboard' | 'items' | 'add' | 'edit' | 'categories' | 'payments' | 'delivery' | 'riders' | 'settings' | 'welcome' | 'orders' | 'analytics' | 'customers' | 'upsells'
+    'dashboard' | 'items' | 'add' | 'edit' | 'categories' | 'payments' | 'delivery' | 'riders' | 'settings' | 'welcome' | 'orders' | 'analytics' | 'customers' | 'upsells' | 'announcement'
   >('dashboard');
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -666,7 +667,7 @@ const AdminDashboard: React.FC = () => {
         <div className="flex-1 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
           <div className="text-[10px] font-black text-amber-400 uppercase tracking-wider px-2 py-1 flex items-center justify-between">
             <span>Admin Sections</span>
-            <span className="text-[10px] text-zinc-500 font-mono">12 Modules</span>
+            <span className="text-[10px] text-zinc-500 font-mono">13 Modules</span>
           </div>
 
           {[
@@ -756,6 +757,14 @@ const AdminDashboard: React.FC = () => {
               desc: 'Promo popups & announcement slides',
               action: () => { setCurrentView('welcome'); setIsSlideDrawerOpen(false); },
               highlight: currentView === 'welcome'
+            },
+            {
+              id: 'announcement',
+              label: 'Announcement Popup',
+              icon: Megaphone,
+              desc: 'Customer notice / promo popup',
+              action: () => { setCurrentView('announcement'); setIsSlideDrawerOpen(false); },
+              highlight: currentView === 'announcement'
             },
             {
               id: 'settings',
@@ -1403,6 +1412,7 @@ const AdminDashboard: React.FC = () => {
   }
   if (currentView === 'riders') return <>{floatingAlertBanner}{slideFeaturesDrawer}<RiderManager onBack={() => setCurrentView('dashboard')} onOpenSlideMenu={() => setIsSlideDrawerOpen(true)} /></>;
   if (currentView === 'welcome') return <>{floatingAlertBanner}{slideFeaturesDrawer}<WelcomePageManager onBack={() => setCurrentView('dashboard')} onOpenSlideMenu={() => setIsSlideDrawerOpen(true)} /></>;
+  if (currentView === 'announcement') return <>{floatingAlertBanner}{slideFeaturesDrawer}<AnnouncementManager onBack={() => setCurrentView('dashboard')} onOpenSlideMenu={() => setIsSlideDrawerOpen(true)} /></>;
 
   if (currentView === 'settings') {
     return (

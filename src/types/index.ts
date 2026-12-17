@@ -144,6 +144,17 @@ export interface Rider {
   createdAt: string;
 }
 
+// Customer-facing announcement popup (e.g. "closed on Dec 25"), managed in admin
+export type AnnouncementTone = 'info' | 'promo' | 'warning' | 'closed';
+
+export interface Announcement {
+  enabled: boolean;
+  title: string;
+  message: string;
+  tone: AnnouncementTone;
+  updatedAt: string;
+}
+
 // Upsell Items for Ordering & Admin Management
 export interface UpsellItem {
   id: string;

@@ -10,6 +10,7 @@ import FloatingCartButton from './components/FloatingCartButton';
 import AdminDashboard from './components/AdminDashboard';
 import DeliveryRiderPage from './components/DeliveryRiderPage';
 import WelcomePage from './components/WelcomePage';
+import AnnouncementPopup from './components/AnnouncementPopup';
 import { useMenu } from './hooks/useMenu';
 import { useSiteSettings } from './hooks/useSiteSettings';
 import { Clock } from 'lucide-react';
@@ -36,7 +37,10 @@ function MainApp() {
   // 1. Pure Welcome Page Only (No header, No footer)
   if (currentView === 'welcome') {
     return (
-      <WelcomePage onOrderNow={() => handleViewChange('menu')} />
+      <>
+        <WelcomePage onOrderNow={() => handleViewChange('menu')} />
+        <AnnouncementPopup />
+      </>
     );
   }
 
@@ -126,6 +130,8 @@ function MainApp() {
           </div>
         </footer>
       )}
+
+      <AnnouncementPopup />
     </div>
   );
 }
