@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Truck, Phone, MapPin, Clock, Lock, LogOut, RefreshCw,
-  CheckCircle2, ShoppingBag, User, Flame, MessageSquare, Copy, Check
+  CheckCircle2, ShoppingBag, User, Flame, MessageSquare, Copy, Check, Trash2
 } from 'lucide-react';
 import { useOrders } from '../hooks/useOrders';
 import { useRiders } from '../hooks/useRiders';
@@ -18,7 +18,7 @@ const labelCls = 'block text-xs font-bold text-zinc-400 uppercase tracking-wider
 type FilterKey = 'available' | 'mine' | 'confirmed';
 
 const DeliveryRiderPage: React.FC = () => {
-  const { orders, loading, error, updateOrderStatus, assignOrderToRider, unassignOrderFromRider, refetch } = useOrders();
+  const { orders, loading, error, updateOrderStatus, assignOrderToRider, unassignOrderFromRider, deleteOrder, refetch } = useOrders();
   const { riders } = useRiders();
 
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -120,6 +120,17 @@ const DeliveryRiderPage: React.FC = () => {
   const handleDoneDelivery = (order: AdminOrder) => {
     updateOrderStatus(order.id, 'completed');
     if (justAssigned === order.id) setJustAssigned(null);
+  };
+
+  const handleDeleteCompleted = (order: AdminOrder) => {
+    if (
+      !window.confirm(
+        'Burahin ang natapos na delivery na ito? Mababawasan din ang Total Delivery Fee.'
+      )
+    ) {
+      return;
+    }
+    deleteOrder(order.id);
   };
 
   const handleCopy = (text: string, fieldKey: string) => {
@@ -526,9 +537,20 @@ const DeliveryRiderPage: React.FC = () => {
                     </div>
 
                     {order.status === 'completed' ? (
-                      <div className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 font-bold text-sm">
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Done Delivery{order.riderName ? ` • ${order.riderName}` : ''}</span>
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <div className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 font-bold text-sm">
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Done Delivery{order.riderName ? ` • ${order.riderName}` : ''}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCompleted(order)}
+                          title="Burahin ang natapos na delivery"
+                          className="inline-flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-red-500/15 text-zinc-300 hover:text-red-400 border border-zinc-700 hover:border-red-500/40 font-bold text-sm transition active:scale-95"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span>Delete</span>
+                        </button>
                       </div>
                     ) : isMine ? (
                       <div className="flex flex-wrap items-center justify-end gap-2">
